@@ -2,7 +2,7 @@
 
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { CheckIcon } from "@/components/icons";
+import { CheckIcon, EyeIcon, EyeOffIcon } from "@/components/icons";
 
 export const inputClassName =
   "mt-1.5 h-11 w-full rounded-xl border bg-surface px-3 text-base text-ink outline-none transition-colors placeholder:text-muted focus-visible:border-sage sm:text-sm";
@@ -54,15 +54,16 @@ export function PasswordField(props: Omit<Parameters<typeof Field>[0], "type">) 
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
-      <Field {...props} className="pr-28" type={visible ? "text" : "password"} />
+      <Field {...props} className="pr-12" type={visible ? "text" : "password"} />
       <button
         aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
         aria-pressed={visible}
-        className="absolute right-1 top-[1.85rem] flex h-11 min-w-11 items-center justify-center rounded-lg px-2 text-xs font-semibold text-sage hover:text-brand"
+        className="absolute right-0 top-[1.625rem] flex h-11 w-11 items-center justify-center rounded-xl text-muted transition-colors hover:text-brand"
         onClick={() => setVisible((value) => !value)}
+        title={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
         type="button"
       >
-        {visible ? "Sembunyikan" : "Lihat"}
+        {visible ? <EyeOffIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
       </button>
     </div>
   );

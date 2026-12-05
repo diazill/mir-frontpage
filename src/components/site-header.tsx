@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getShopCategories } from "@/lib/catalog";
 import AccountLink from "./account-link";
 import CartIndicator from "./cart-indicator";
+import FavoritesIndicator from "./favorites-indicator";
 import HeaderSearch, { HeaderSearchFallback } from "./header-search";
 import MainNav, { MainNavLinks } from "./main-nav";
 
@@ -42,6 +43,7 @@ export default function SiteHeader() {
 
         <div className="order-2 ml-auto flex items-center gap-1 md:order-3 md:ml-0">
           <AccountLink />
+          <FavoritesIndicator />
           <CartIndicator />
         </div>
       </div>

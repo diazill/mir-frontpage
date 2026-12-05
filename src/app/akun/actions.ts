@@ -6,6 +6,7 @@ import {
   clearSession,
   customerApi,
   getSessionToken,
+  setDisplayName,
   setSession,
   type CustomerAccount,
   type CustomerAddress,
@@ -54,7 +55,7 @@ function failure(error: Parameters<typeof describeError>[0], values?: Record<str
 
 /** Saves the session, moves the guest cart into the account, then leaves the page. */
 async function startSession(session: Session, guestCart: string, next: string): Promise<never> {
-  await setSession(session.token, session.expires_at);
+  await setSession(session.token, session.expires_at, session.account.name);
   const items = guestCartItems(guestCart);
   if (items.length > 0) {
     await customerApi("/cart/merge", { method: "POST", body: { items }, token: session.token });
@@ -179,6 +180,7 @@ export async function updateName(_: FormState, formData: FormData): Promise<Form
     await handleExpired(result.error.status);
     return failure(result.error, { name });
   }
+  await setDisplayName(name);
   refresh();
   return { status: "success", message: "Nama disimpan." };
 }

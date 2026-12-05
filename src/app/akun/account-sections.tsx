@@ -26,9 +26,9 @@ function displayPhone(phone: string) {
   return local.replace(/(\d{4})(\d{4})(\d+)/, "$1-$2-$3");
 }
 
-function Section({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
+function Section({ id, title, icon, children }: { id: string; title: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
+    <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6" id={id}>
       <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-tint text-brand">{icon}</span>
         {title}
@@ -44,7 +44,7 @@ export function ProfileSection({ account }: { account: CustomerAccount }) {
   const [resending, startResend] = useTransition();
 
   return (
-    <Section icon={<UserIcon className="h-5 w-5" />} title="Profil">
+    <Section icon={<UserIcon className="h-5 w-5" />} id="profil" title="Profil">
       <form action={nameAction} className="space-y-3" noValidate>
         <FormMessage message={nameState.message} status={nameState.status} />
         <Field
@@ -113,7 +113,7 @@ export function PasswordSection({ hasPassword }: { hasPassword: boolean }) {
   }, [state]);
 
   return (
-    <Section icon={<LockIcon className="h-5 w-5" />} title={hasPassword ? "Ubah kata sandi" : "Buat kata sandi"}>
+    <Section icon={<LockIcon className="h-5 w-5" />} id="keamanan" title={hasPassword ? "Ubah kata sandi" : "Buat kata sandi"}>
       <form action={action} className="space-y-4" noValidate ref={formRef}>
         <FormMessage message={state.message} status={state.status} />
         {hasPassword && (
@@ -237,7 +237,7 @@ export function AddressBook({ addresses }: { addresses: CustomerAddress[] }) {
   }
 
   return (
-    <Section icon={<PinIcon className="h-5 w-5" />} title="Alamat antar">
+    <Section icon={<PinIcon className="h-5 w-5" />} id="alamat" title="Alamat antar">
       {notice && (
         <div className="mb-4">
           <FormMessage message={notice.message} status={notice.status} />
@@ -384,4 +384,16 @@ export function LogoutButton() {
       </button>
     </form>
   );
+}
+
+/**
+ * The account content streams in after the page shell, so a link such as
+ * /akun#alamat can arrive before its section exists. Scroll once it does.
+ */
+export function ScrollToHash() {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView({ block: "start" });
+  }, []);
+  return null;
 }

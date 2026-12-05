@@ -12,6 +12,8 @@ export const SESSION_COOKIE = "mir_session";
  * (which would make every page dynamic).
  */
 export const SIGNED_IN_COOKIE = "mir_signed_in";
+/** The account's name, readable by the header's account menu. Not a secret. */
+export const NAME_COOKIE = "mir_name";
 
 export type CustomerAccount = {
   id: number;
@@ -118,13 +120,25 @@ export async function getSessionToken() {
   return (await cookies()).get(SESSION_COOKIE)?.value ?? null;
 }
 
+const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+
+function cookieOptions(expires: Date) {
+  return { secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", expires };
+}
+
 /** Only callable from a Server Function or Route Handler. */
-export async function setSession(token: string, expiresAt: string | null) {
-  const expires = expiresAt ? new Date(expiresAt) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+export async function setSession(token: string, expiresAt: string | null, name: string) {
+  const expires = expiresAt ? new Date(expiresAt) : new Date(Date.now() + THIRTY_DAYS);
   const store = await cookies();
-  const shared = { secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", expires };
-  store.set(SESSION_COOKIE, token, { ...shared, httpOnly: true });
-  store.set(SIGNED_IN_COOKIE, "1", { ...shared, httpOnly: false });
+  store.set(SESSION_COOKIE, token, { ...cookieOptions(expires), httpOnly: true });
+  store.set(SIGNED_IN_COOKIE, "1", { ...cookieOptions(expires), httpOnly: false });
+  await setDisplayName(name, expires);
+}
+
+/** Only callable from a Server Function or Route Handler. */
+export async function setDisplayName(name: string, expires = new Date(Date.now() + THIRTY_DAYS)) {
+  const store = await cookies();
+  store.set(NAME_COOKIE, name.trim().slice(0, 60), { ...cookieOptions(expires), httpOnly: false });
 }
 
 /** Only callable from a Server Function or Route Handler. */
@@ -132,6 +146,7 @@ export async function clearSession() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
   store.delete(SIGNED_IN_COOKIE);
+  store.delete(NAME_COOKIE);
 }
 
 /**

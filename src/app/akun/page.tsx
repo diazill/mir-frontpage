@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import Breadcrumb from "@/components/breadcrumb";
 import { CheckIcon } from "@/components/icons";
 import { customerApi, getCurrentAccount, getSessionToken, type CustomerAddress } from "@/lib/customer";
-import { AddressBook, LogoutButton, PasswordSection, ProfileSection } from "./account-sections";
+import { AddressBook, LogoutButton, PasswordSection, ProfileSection, ScrollToHash } from "./account-sections";
 
 export const metadata: Metadata = { title: "Akun saya", robots: { index: false, follow: false } };
 
@@ -44,6 +44,7 @@ async function AccountContent({ searchParams }: { searchParams: Promise<{ baru?:
         </div>
         <AddressBook addresses={addresses} />
       </div>
+      <ScrollToHash />
     </>
   );
 }

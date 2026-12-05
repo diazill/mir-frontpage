@@ -131,6 +131,13 @@
     outline-color: #ffffff;
   }
 
+  /* Edge draws its own eye and clear buttons inside inputs; the password
+     fields already have their own eye toggle. */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
+
   button:not(:disabled),
   summary,
   [role="option"] {

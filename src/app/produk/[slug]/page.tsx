@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import Breadcrumb from "@/components/breadcrumb";
 import CatalogError from "@/components/catalog-error";
+import FavoriteButton from "@/components/favorite-button";
 import { formatPrice, formatWeight } from "@/lib/format";
 import ProductGallery from "./product-gallery";
 import ProductInquiry from "./product-inquiry";
@@ -158,9 +159,12 @@ function ProductDetail({ product, whatsapp }: { product: StorefrontProduct; what
               )}
             </div>
 
-            <h1 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-ink [text-wrap:balance] sm:text-3xl lg:text-4xl">
-              {product.title}
-            </h1>
+            <div className="mt-4 flex items-start justify-between gap-4">
+              <h1 className="text-2xl font-semibold leading-tight tracking-tight text-ink [text-wrap:balance] sm:text-3xl lg:text-4xl">
+                {product.title}
+              </h1>
+              <FavoriteButton productId={product.id} title={product.title} />
+            </div>
             <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
               {product.brand && (
                 <Link
