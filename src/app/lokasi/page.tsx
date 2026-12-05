@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ExternalIcon, PinIcon } from "@/components/icons";
-import { lowerFirst } from "@/lib/site";
 import { getStoreInfo } from "@/lib/store";
 import StoreHours from "./store-hours";
 
@@ -37,11 +36,6 @@ export default async function StoreLocationPage() {
           <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
             Lokasi &amp; jam buka
           </h1>
-          <p className="mt-4 text-base leading-7 text-body">
-            Toko MIR ada di {store.shortAddress}
-            {store.landmark ? `, ${lowerFirst(store.landmark)}` : ""}.
-            Buka {store.hoursSummary}.
-          </p>
         </div>
 
         <StoreHours

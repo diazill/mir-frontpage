@@ -136,7 +136,7 @@ export default function StoreHours({
         )}
         {now && !isOpen && nextOpening && <span className="text-sm">Buka lagi {nextOpening}</span>}
         {now && isOpen && today && !today.closed && (
-          <span className="text-sm">Hari ini sampai pukul {formatClock(today.closesAt)}</span>
+          <span className="text-sm">Sampai pukul {formatClock(today.closesAt)}</span>
         )}
       </div>
 

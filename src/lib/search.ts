@@ -6,6 +6,16 @@ type Searchable = {
   brand: { name: string } | null;
 };
 
+/**
+ * Puts products in stock before sold-out ones. The sort is stable, so any
+ * order applied before (price, dashboard order) is kept within each group.
+ */
+export function inStockFirst<T extends { stockStatus: "tersedia" | "habis" }>(items: T[]): T[] {
+  return items.toSorted(
+    (a, b) => Number(a.stockStatus !== "tersedia") - Number(b.stockStatus !== "tersedia"),
+  );
+}
+
 export function normalizeQuery(query: string) {
   return query.trim().toLocaleLowerCase("id-ID");
 }

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getShopCategories } from "@/lib/catalog";
+import AccountLink from "./account-link";
 import CartIndicator from "./cart-indicator";
 import HeaderSearch, { HeaderSearchFallback } from "./header-search";
 import MainNav, { MainNavLinks } from "./main-nav";
@@ -23,7 +24,7 @@ async function NavWithCategories() {
 export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-8 md:flex-nowrap">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 pb-2 pt-3 sm:px-8 md:flex-nowrap">
         <Link aria-label="MIR Pakan Ternak, beranda" className="shrink-0" href="/">
           <Image
             alt="MIR Pakan Ternak"
@@ -39,7 +40,8 @@ export default function SiteHeader() {
           <HeaderSearch />
         </Suspense>
 
-        <div className="order-2 ml-auto md:order-3 md:ml-0">
+        <div className="order-2 ml-auto flex items-center gap-1 md:order-3 md:ml-0">
+          <AccountLink />
           <CartIndicator />
         </div>
       </div>

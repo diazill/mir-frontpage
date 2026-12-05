@@ -12,6 +12,7 @@ import {
 } from "@/components/icons";
 import ProductCard, { ProductGrid, ProductGridSkeleton } from "@/components/product-card";
 import { getStorefrontCatalog } from "@/lib/catalog";
+import { inStockFirst } from "@/lib/search";
 import JsonLd from "@/lib/json-ld";
 import { FeaturedBrands, ShopByAnimal } from "./home-sections";
 import { absoluteUrl, lowerFirst, openingHoursSpec, SITE_DESCRIPTION, type StoreInfo } from "@/lib/site";
@@ -78,7 +79,7 @@ async function FeaturedProducts() {
 
   if (error) return <CatalogError detail={error} retryHref="/" />;
 
-  const featured = products.filter((product) => product.badge);
+  const featured = inStockFirst(products.filter((product) => product.badge));
   if (featured.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-12 text-center">

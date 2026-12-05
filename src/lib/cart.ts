@@ -96,6 +96,21 @@ export function clearCart() {
   writeCart(EMPTY_CART);
 }
 
+/** Replaces the whole cart, e.g. with the copy saved in the customer's account. */
+export function replaceCart(next: Record<string, number>) {
+  writeCart(parseCart(JSON.stringify(next)));
+}
+
+/** Current cart outside React (for syncing). */
+export function getCartSnapshot(): Cart {
+  return readCart();
+}
+
+/** Calls `listener` after every cart change in this tab or another. */
+export function subscribeCart(listener: () => void) {
+  return subscribe(listener);
+}
+
 /** Product id -> quantity. Empty during server render and hydration. */
 export function useCart(): Cart {
   return useSyncExternalStore(subscribe, readCart, () => EMPTY_CART);

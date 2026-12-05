@@ -2,66 +2,83 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 // Type-only import: the server-only catalog module is not bundled here.
 import type { StorefrontProduct } from "@/lib/catalog";
-import { addToCart } from "@/lib/cart";
+import { addToCart, MAX_QUANTITY, setCartQuantity, useCart } from "@/lib/cart";
 import { formatPrice, formatWeight } from "@/lib/format";
-import { CheckIcon, ImageIcon, PlusIcon } from "./icons";
+import { CheckIcon, ImageIcon, MinusIcon, PlusIcon, TrashIcon } from "./icons";
 
 export type ProductCardData = Pick<
   StorefrontProduct,
   "id" | "slug" | "title" | "brand" | "category" | "weightGram" | "price" | "image" | "stockStatus" | "badge"
 >;
 
-function AddButton({ product }: { product: ProductCardData }) {
-  const [justAdded, setJustAdded] = useState(false);
+/**
+ * Before the product is in the cart: a full-width "+ Keranjang" button.
+ * After: a stepper showing how many are in the cart, so shoppers can see at a
+ * glance what they already picked and change it without opening the cart.
+ */
+function CartControl({ product, quantity }: { product: ProductCardData; quantity: number }) {
+  if (quantity === 0) {
+    return (
+      <button
+        aria-label={`Tambah ${product.title} ke keranjang`}
+        className="relative z-10 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-brand/30 bg-surface text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white active:scale-[0.98]"
+        onClick={() => addToCart(product.id)}
+        type="button"
+      >
+        <PlusIcon className="h-4 w-4" />
+        Keranjang
+      </button>
+    );
+  }
 
-  useEffect(() => {
-    if (!justAdded) return;
-    const timeoutId = window.setTimeout(() => setJustAdded(false), 1500);
-    return () => window.clearTimeout(timeoutId);
-  }, [justAdded]);
+  const stepClassName =
+    "flex h-11 w-11 shrink-0 items-center justify-center text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
-    <button
-      aria-label={
-        justAdded
-          ? `${product.title} ditambahkan ke keranjang`
-          : `Tambah ${product.title} ke keranjang`
-      }
-      className={`relative z-10 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold transition-colors active:scale-[0.98] ${
-        justAdded
-          ? "border-brand bg-brand text-white"
-          : "border-brand/30 bg-surface text-brand hover:border-brand hover:bg-brand hover:text-white"
-      }`}
-      onClick={() => {
-        addToCart(product.id);
-        setJustAdded(true);
-      }}
-      type="button"
+    <div
+      aria-label={`${product.title} di keranjang`}
+      className="relative z-10 flex min-h-11 w-full items-center justify-between overflow-hidden rounded-xl bg-brand"
+      role="group"
     >
-      {justAdded ? (
-        <>
-          <CheckIcon className="h-4 w-4" />
-          Ditambahkan
-        </>
-      ) : (
-        <>
-          <PlusIcon className="h-4 w-4" />
-          Keranjang
-        </>
-      )}
-    </button>
+      <button
+        aria-label={quantity === 1 ? `Hapus ${product.title} dari keranjang` : "Kurangi jumlah"}
+        className={stepClassName}
+        onClick={() => setCartQuantity(product.id, quantity - 1)}
+        type="button"
+      >
+        {quantity === 1 ? <TrashIcon className="h-4 w-4" /> : <MinusIcon className="h-4 w-4" />}
+      </button>
+      <output aria-live="polite" className="min-w-0 text-center text-sm font-bold tabular-nums text-white">
+        {quantity}
+        <span className="sr-only"> di keranjang</span>
+      </output>
+      <button
+        aria-label="Tambah jumlah"
+        className={stepClassName}
+        disabled={quantity >= MAX_QUANTITY}
+        onClick={() => setCartQuantity(product.id, quantity + 1)}
+        type="button"
+      >
+        <PlusIcon className="h-4 w-4" />
+      </button>
+    </div>
   );
 }
 
 export default function ProductCard({ product }: { product: ProductCardData }) {
   const href = `/produk/${product.slug}`;
   const inStock = product.stockStatus === "tersedia";
+  const quantity = useCart()[product.id] ?? 0;
 
   return (
-    <article className="group relative flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-2.5 transition-[border-color,box-shadow] duration-200 hover:border-line-strong hover:shadow-card sm:p-3">
+    <article
+      className={`group relative flex min-w-0 flex-col rounded-2xl border bg-surface p-2.5 transition-[border-color,box-shadow] duration-200 hover:shadow-card sm:p-3 ${
+        quantity > 0 ? "border-brand/50" : "border-line hover:border-line-strong"
+      }`}
+    >
       {/* Photo sits in its own tinted frame with padding, so packshots with
           white backgrounds and full-bleed photos both look intentional. */}
       <div className="relative aspect-square overflow-hidden rounded-xl bg-canvas">
@@ -84,6 +101,15 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         {product.badge && (
           <span className="absolute left-2 top-2 rounded-md bg-brand px-2 py-1 text-xs font-semibold text-white">
             {product.badge}
+          </span>
+        )}
+        {quantity > 0 && (
+          <span
+            aria-hidden="true"
+            className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-ink/85 px-2 py-1 text-xs font-semibold tabular-nums text-white"
+          >
+            <CheckIcon className="h-3.5 w-3.5" />
+            {quantity}
           </span>
         )}
       </div>
@@ -109,7 +135,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         </p>
         <div className="mt-auto pt-3">
           {inStock ? (
-            <AddButton product={product} />
+            <CartControl product={product} quantity={quantity} />
           ) : (
             <p className="flex min-h-11 items-center justify-center rounded-xl bg-sand text-sm font-medium text-muted">
               Stok habis

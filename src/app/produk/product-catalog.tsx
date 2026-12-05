@@ -2,10 +2,10 @@
 
 import { useSearchParams } from "next/navigation";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CategoryIcon, ChevronDownIcon, CloseIcon, FilterIcon } from "@/components/icons";
+import { CategoryIcon, ChevronDownIcon, CloseIcon, FilterIcon, SearchIcon } from "@/components/icons";
 import ProductCard, { ProductGrid, type ProductCardData } from "@/components/product-card";
 import { formatPrice } from "@/lib/format";
-import { matchesQuery, normalizeQuery } from "@/lib/search";
+import { inStockFirst, matchesQuery, normalizeQuery } from "@/lib/search";
 
 type SortOrder = "featured" | "price-asc" | "price-desc";
 
@@ -38,10 +38,6 @@ function readSort(value: string | null): SortOrder {
   return value === "price-asc" || value === "price-desc" ? value : "featured";
 }
 
-function readMaxPrice(value: string | null) {
-  const price = Number(value);
-  return value && Number.isFinite(price) && price > 0 ? price : null;
-}
 
 /** `value` is the slug used in the URL; `label` is what shoppers read. */
 export type FacetOption = { value: string; label: string; count: number };
@@ -54,18 +50,208 @@ type FilterPanelProps = {
   brands: FacetOption[];
   totalCount: number;
   priceRange: { min: number; max: number };
-  priceCeiling: number | null;
+  minPrice: number | null;
+  maxPrice: number | null;
+  onlyInStock: boolean;
+  onOnlyInStock: (value: boolean) => void;
   onCategory: (value: string) => void;
   onBrand: (value: string) => void;
-  onPriceDraft: (value: number) => void;
-  onPriceCommit: () => void;
-  onPriceReset: () => void;
+  onPrice: (min: number | null, max: number | null) => void;
 };
 
 const optionClassName = (active: boolean) =>
   `flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm transition-colors ${
     active ? "bg-brand-tint font-semibold text-brand" : "text-body hover:bg-canvas hover:text-ink-soft"
   }`;
+
+/** Rupiah amount from a URL param; null when absent or not a positive number. */
+function readPrice(value: string | null) {
+  const price = Number(value);
+  return value && Number.isFinite(price) && price > 0 ? Math.round(price) : null;
+}
+
+/** "150000" -> "150.000" while typing; digits only are kept. */
+function formatDigits(value: string) {
+  const digits = value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 9);
+  return digits ? Number(digits).toLocaleString("id-ID") : "";
+}
+
+function parseDigits(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return digits ? Number(digits) : null;
+}
+
+/**
+ * Two typed price fields instead of a slider. The filter applies on
+ * "Terapkan" or Enter, so the grid doesn't jump while the shopper types.
+ */
+function PriceFilter({
+  idPrefix,
+  min,
+  max,
+  range,
+  onApply,
+}: {
+  idPrefix: string;
+  min: number | null;
+  max: number | null;
+  range: { min: number; max: number };
+  onApply: (min: number | null, max: number | null) => void;
+}) {
+  const [minText, setMinText] = useState(min ? formatDigits(String(min)) : "");
+  const [maxText, setMaxText] = useState(max ? formatDigits(String(max)) : "");
+  const inputClassName =
+    "h-11 w-full min-w-0 rounded-lg border border-line-strong bg-surface px-3 text-base tabular-nums text-ink outline-none transition-colors placeholder:text-muted focus-visible:border-sage sm:text-sm";
+  const fields = [
+    { key: "min", label: "Minimal (Rp)", value: minText, setValue: setMinText, example: range.min },
+    { key: "max", label: "Maksimal (Rp)", value: maxText, setValue: setMaxText, example: range.max },
+  ];
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        let nextMin = parseDigits(minText);
+        let nextMax = parseDigits(maxText);
+        // Swap a reversed range instead of showing an empty result.
+        if (nextMin !== null && nextMax !== null && nextMin > nextMax) [nextMin, nextMax] = [nextMax, nextMin];
+        onApply(nextMin, nextMax);
+      }}
+    >
+      <fieldset>
+        <legend className="text-base font-bold text-ink">Harga</legend>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {fields.map(({ key, label, value, setValue, example }) => (
+            <div key={key}>
+              <label className="text-xs font-medium text-body" htmlFor={`${idPrefix}-price-${key}`}>
+                {label}
+              </label>
+              <div className="mt-1">
+                <input
+                  autoComplete="off"
+                  className={inputClassName}
+                  id={`${idPrefix}-price-${key}`}
+                  inputMode="numeric"
+                  onChange={(event) => setValue(formatDigits(event.target.value))}
+                  placeholder={example ? example.toLocaleString("id-ID") : ""}
+                  value={value}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+      <div className="mt-3 flex gap-2">
+        <button
+          className="min-h-11 flex-1 rounded-lg bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-strong"
+          type="submit"
+        >
+          Terapkan
+        </button>
+        {(min !== null || max !== null) && (
+          <button
+            className="min-h-11 rounded-lg px-3 text-sm font-semibold text-sage hover:bg-canvas hover:text-brand"
+            onClick={() => onApply(null, null)}
+            type="button"
+          >
+            Reset
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+const BRANDS_SHOWN = 10;
+
+/**
+ * Brand list trimmed to the ten with the most products, plus a search field
+ * and a "show all" toggle. The selected brand always stays visible.
+ */
+function BrandFilter({
+  idPrefix,
+  brands,
+  brand,
+  onBrand,
+}: {
+  idPrefix: string;
+  brands: FacetOption[];
+  brand: string;
+  onBrand: (value: string) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const query = normalizeQuery(search);
+
+  let shown: FacetOption[];
+  if (query) {
+    shown = brands.filter((option) => option.label.toLocaleLowerCase("id-ID").includes(query));
+  } else if (showAll || brands.length <= BRANDS_SHOWN) {
+    shown = brands;
+  } else {
+    const top = brands
+      .toSorted((a, b) => b.count - a.count || a.label.localeCompare(b.label, "id-ID"))
+      .slice(0, BRANDS_SHOWN);
+    const selected = brands.find((option) => option.value === brand);
+    if (selected && !top.includes(selected)) top.push(selected);
+    shown = top.toSorted((a, b) => a.label.localeCompare(b.label, "id-ID"));
+  }
+
+  const searchId = `${idPrefix}-brand-search`;
+
+  return (
+    <section aria-labelledby={`${idPrefix}-brand`}>
+      <h3 className="text-base font-bold text-ink" id={`${idPrefix}-brand`}>
+        Brand
+      </h3>
+      {brands.length > BRANDS_SHOWN && (
+        <div className="relative mt-3">
+          <label className="sr-only" htmlFor={searchId}>
+            Cari brand
+          </label>
+          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            autoComplete="off"
+            className="h-11 w-full rounded-lg border border-line-strong bg-surface pl-9 pr-3 text-base text-ink outline-none transition-colors placeholder:text-muted focus-visible:border-sage sm:text-sm"
+            id={searchId}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={`Cari dari ${brands.length} brand`}
+            type="search"
+            value={search}
+          />
+        </div>
+      )}
+      <ul className="mt-2 space-y-0.5">
+        {shown.map(({ value, label, count }) => (
+          <li key={value}>
+            <button
+              aria-pressed={brand === value}
+              className={optionClassName(brand === value)}
+              onClick={() => onBrand(brand === value ? "" : value)}
+              type="button"
+            >
+              {label}
+              <span className="text-xs tabular-nums text-muted">{count}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {query && shown.length === 0 && (
+        <p className="px-2.5 py-2 text-sm text-muted">Tidak ada brand &ldquo;{search.trim()}&rdquo;.</p>
+      )}
+      {!query && brands.length > BRANDS_SHOWN && (
+        <button
+          aria-expanded={showAll}
+          className="mt-1 min-h-11 px-2.5 text-sm font-semibold text-sage hover:text-brand"
+          onClick={() => setShowAll((value) => !value)}
+          type="button"
+        >
+          {showAll ? "Tampilkan lebih sedikit" : `Tampilkan semua (${brands.length})`}
+        </button>
+      )}
+    </section>
+  );
+}
 
 function FilterPanel({
   idPrefix,
@@ -75,18 +261,37 @@ function FilterPanel({
   brands,
   totalCount,
   priceRange,
-  priceCeiling,
+  minPrice,
+  maxPrice,
+  onlyInStock,
+  onOnlyInStock,
   onCategory,
   onBrand,
-  onPriceDraft,
-  onPriceCommit,
-  onPriceReset,
+  onPrice,
 }: FilterPanelProps) {
-  const priceId = `${idPrefix}-price`;
-  const shownCeiling = priceCeiling ?? priceRange.max;
-
   return (
-    <div className="space-y-5">
+    // Sections are grouped by space, not divider lines.
+    <div className="space-y-7">
+      <button
+        aria-checked={onlyInStock}
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl bg-canvas px-3 text-left text-sm font-semibold text-ink-soft transition-colors hover:bg-brand-tint"
+        onClick={() => onOnlyInStock(!onlyInStock)}
+        role="switch"
+        type="button"
+      >
+        Hanya ada stok
+        <span
+          aria-hidden="true"
+          className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${onlyInStock ? "bg-brand" : "bg-line-strong"}`}
+        >
+          <span
+            className={`absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow-sm transition-transform ${
+              onlyInStock ? "translate-x-[1.125rem]" : "translate-x-0.5"
+            }`}
+          />
+        </span>
+      </button>
+
       <section aria-labelledby={`${idPrefix}-category`}>
         <h3 className="text-base font-bold text-ink" id={`${idPrefix}-category`}>
           Jenis hewan
@@ -113,58 +318,18 @@ function FilterPanel({
       </section>
 
       {priceRange.max > priceRange.min && (
-        <section className="border-t border-line pt-5">
-          <div className="flex items-center justify-between gap-2">
-            <label className="text-base font-bold text-ink" htmlFor={priceId}>
-              Harga maksimal
-            </label>
-            {priceCeiling !== null && (
-              <button className="min-h-11 px-1 text-sm font-semibold text-sage hover:text-brand" onClick={onPriceReset} type="button">
-                Reset
-              </button>
-            )}
-          </div>
-          <input
-            aria-valuetext={formatPrice(shownCeiling)}
-            className="mt-3 h-6 w-full cursor-pointer accent-brand"
-            id={priceId}
-            max={priceRange.max}
-            min={priceRange.min}
-            onBlur={onPriceCommit}
-            onChange={(event) => onPriceDraft(Number(event.target.value))}
-            onKeyUp={onPriceCommit}
-            onPointerUp={onPriceCommit}
-            type="range"
-            value={shownCeiling}
-          />
-          <p className="mt-1 text-sm tabular-nums text-muted">
-            {formatPrice(priceRange.min)} sampai {formatPrice(shownCeiling)}
-          </p>
-        </section>
+        // Remount when the URL changes elsewhere (chip removed, "Hapus filter").
+        <PriceFilter
+          idPrefix={idPrefix}
+          key={`${minPrice}-${maxPrice}`}
+          max={maxPrice}
+          min={minPrice}
+          onApply={onPrice}
+          range={priceRange}
+        />
       )}
 
-      {brands.length > 0 && (
-        <section aria-labelledby={`${idPrefix}-brand`} className="border-t border-line pt-5">
-          <h3 className="text-base font-bold text-ink" id={`${idPrefix}-brand`}>
-            Brand
-          </h3>
-          <ul className="mt-2 space-y-0.5">
-            {brands.map(({ value, label, count }) => (
-              <li key={value}>
-                <button
-                  aria-pressed={brand === value}
-                  className={optionClassName(brand === value)}
-                  onClick={() => onBrand(brand === value ? "" : value)}
-                  type="button"
-                >
-                  {label}
-                  <span className="text-xs tabular-nums text-muted">{count}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {brands.length > 0 && <BrandFilter brand={brand} brands={brands} idPrefix={idPrefix} onBrand={onBrand} />}
     </div>
   );
 }
@@ -185,12 +350,9 @@ export default function ProductCatalog({
   const category = resolveFacet(searchParams.get("kategori") ?? searchParams.get("category"), categories);
   const brand = resolveFacet(searchParams.get("brand"), brands);
   const sortOrder = readSort(searchParams.get("sort"));
-  const urlMaxPrice = readMaxPrice(searchParams.get("max"));
-
-  // While the slider is dragged, the draft filters live; the URL is written
-  // once on release so the history isn't flooded with entries.
-  const [draftMaxPrice, setDraftMaxPrice] = useState<number | null>(null);
-  const priceCeiling = draftMaxPrice ?? urlMaxPrice;
+  const minPrice = readPrice(searchParams.get("min"));
+  const maxPrice = readPrice(searchParams.get("max"));
+  const onlyInStock = searchParams.get("stok") === "ada";
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dialogTitleId = useId();
@@ -227,27 +389,29 @@ export default function ProductCatalog({
       (product) =>
         (!category || product.category?.slug === category) &&
         (!brand || product.brand?.slug === brand) &&
-        (priceCeiling === null || product.price <= priceCeiling) &&
+        (minPrice === null || product.price >= minPrice) &&
+        (maxPrice === null || product.price <= maxPrice) &&
+        (!onlyInStock || product.stockStatus === "tersedia") &&
         matchesQuery(product, normalized),
     );
-    if (sortOrder === "price-asc") return filtered.toSorted((a, b) => a.price - b.price);
-    if (sortOrder === "price-desc") return filtered.toSorted((a, b) => b.price - a.price);
-    return filtered;
-  }, [brand, category, priceCeiling, products, query, sortOrder]);
+    const sorted =
+      sortOrder === "price-asc"
+        ? filtered.toSorted((a, b) => a.price - b.price)
+        : sortOrder === "price-desc"
+          ? filtered.toSorted((a, b) => b.price - a.price)
+          : filtered;
+    // Whatever the sort, products that can be bought now come first.
+    return inStockFirst(sorted);
+  }, [brand, category, maxPrice, minPrice, onlyInStock, products, query, sortOrder]);
 
   // "Load more" paging. The count is stored with the filters it was built for,
   // so any filter change starts again from the first batch.
-  const filterKey = [query, category, brand, priceCeiling, sortOrder].join("|");
+  const filterKey = [query, category, brand, minPrice, maxPrice, onlyInStock, sortOrder].join("|");
   const [paging, setPaging] = useState({ key: filterKey, count: PRODUCTS_PER_BATCH });
   const shownCount = paging.key === filterKey ? paging.count : PRODUCTS_PER_BATCH;
   const shownProducts = visibleProducts.slice(0, shownCount);
   const remainingCount = Math.max(0, visibleProducts.length - shownCount);
 
-  function commitPrice() {
-    if (draftMaxPrice === null) return;
-    updateParams({ max: draftMaxPrice >= priceRange.max ? null : String(draftMaxPrice) }, "replace");
-    setDraftMaxPrice(null);
-  }
 
   const activeFilters = [
     query && { key: "q", label: `Pencarian: ${query}` },
@@ -256,12 +420,20 @@ export default function ProductCatalog({
       label: categories.find((option) => option.value === category)?.label ?? category,
     },
     brand && { key: "brand", label: brands.find((option) => option.value === brand)?.label ?? brand },
-    urlMaxPrice !== null && { key: "max", label: `Maks. ${formatPrice(urlMaxPrice)}` },
+    (minPrice !== null || maxPrice !== null) && {
+      key: "harga",
+      label:
+        minPrice !== null && maxPrice !== null
+          ? `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}`
+          : minPrice !== null
+            ? `Mulai ${formatPrice(minPrice)}`
+            : `Sampai ${formatPrice(maxPrice ?? 0)}`,
+    },
+    onlyInStock && { key: "stok", label: "Ada stok" },
   ].filter((item): item is { key: string; label: string } => Boolean(item));
 
   function clearAll() {
-    setDraftMaxPrice(null);
-    updateParams({ q: null, kategori: null, category: null, brand: null, max: null });
+    updateParams({ q: null, kategori: null, category: null, brand: null, min: null, max: null, stok: null });
   }
 
   const panelProps = {
@@ -271,16 +443,15 @@ export default function ProductCatalog({
     brands,
     totalCount: products.length,
     priceRange,
-    priceCeiling,
+    minPrice,
+    maxPrice,
+    onlyInStock,
+    onOnlyInStock: (value: boolean) => updateParams({ stok: value ? "ada" : null }),
     // Writes the new `kategori` param and drops the legacy `category` one.
     onCategory: (value: string) => updateParams({ kategori: value || null, category: null }),
     onBrand: (value: string) => updateParams({ brand: value || null }),
-    onPriceDraft: setDraftMaxPrice,
-    onPriceCommit: commitPrice,
-    onPriceReset: () => {
-      setDraftMaxPrice(null);
-      updateParams({ max: null }, "replace");
-    },
+    onPrice: (min: number | null, max: number | null) =>
+      updateParams({ min: min === null ? null : String(min), max: max === null ? null : String(max) }),
   };
 
   const filterCount = activeFilters.filter(({ key }) => key !== "q").length;
@@ -334,7 +505,7 @@ export default function ProductCatalog({
       </dialog>
 
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-3 border-b border-line pb-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 text-sm font-semibold text-ink-soft hover:bg-brand-tint lg:hidden"
             onClick={() => dialogRef.current?.showModal()}
@@ -349,8 +520,15 @@ export default function ProductCatalog({
             )}
           </button>
 
-          <p aria-live="polite" className="text-sm text-muted">
-            <span className="font-semibold tabular-nums text-ink-soft">{visibleProducts.length}</span> produk
+          {/* The sidebar already shows totals, so the count only appears
+              when filters narrow the list (the empty state covers zero). */}
+          {activeFilters.length > 0 && visibleProducts.length > 0 && (
+            <p aria-hidden="true" className="text-sm text-body">
+              <span className="font-semibold tabular-nums text-ink">{visibleProducts.length}</span> produk ditemukan
+            </p>
+          )}
+          <p aria-live="polite" className="sr-only">
+            {visibleProducts.length} produk
           </p>
 
           <label className="relative ml-auto block">
@@ -380,8 +558,13 @@ export default function ProductCatalog({
                   aria-label={`Hapus filter ${label}`}
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-brand-tint py-1 pl-3 pr-2 text-sm font-medium text-brand hover:bg-brand-soft"
                   onClick={() => {
-                    if (key === "max") setDraftMaxPrice(null);
-                    updateParams(key === "kategori" ? { kategori: null, category: null } : { [key]: null });
+                    updateParams(
+                      key === "kategori"
+                        ? { kategori: null, category: null }
+                        : key === "harga"
+                          ? { min: null, max: null }
+                          : { [key]: null },
+                    );
                   }}
                   type="button"
                 >

@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import type { SearchSuggestion } from "@/components/header-search";
 import { getStorefrontCatalog } from "@/lib/catalog";
-import { matchesQuery, normalizeQuery } from "@/lib/search";
+import { inStockFirst, matchesQuery, normalizeQuery } from "@/lib/search";
 
 const MAX_SUGGESTIONS = 6;
 const MAX_QUERY_LENGTH = 100;
@@ -19,8 +19,8 @@ export async function GET(request: NextRequest) {
   const { products, error } = await getStorefrontCatalog();
   if (error) return Response.json({ results: [] }, { status: 503 });
 
-  const results: SearchSuggestion[] = products
-    .filter((product) => matchesQuery(product, query))
+  // In-stock matches come first so the top suggestions can be bought now.
+  const results: SearchSuggestion[] = inStockFirst(products.filter((product) => matchesQuery(product, query)))
     .slice(0, MAX_SUGGESTIONS)
     .map(({ id, slug, title, brand, category, price, image }) => ({
       id,

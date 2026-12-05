@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Breadcrumb from "@/components/breadcrumb";
 import CatalogError from "@/components/catalog-error";
+import { ArrowRightIcon } from "@/components/icons";
 import { brandLogo } from "@/lib/brands";
 import { getBrands } from "@/lib/catalog";
 
@@ -36,11 +37,15 @@ async function BrandGrid() {
         const logo = brandLogo(brand);
         return (
           <li key={slug}>
+            {/* The logo (or the name, when there is no logo) is the brand;
+                the name is not repeated. The label carries it for screen
+                readers. */}
             <Link
-              className="group flex min-h-44 flex-col items-center justify-between rounded-2xl border border-line bg-surface p-5 text-center transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-card sm:min-h-52 sm:p-6"
+              aria-label={`${name}, lihat ${count} produk`}
+              className="group flex h-full min-h-40 flex-col items-center justify-center gap-4 rounded-2xl border border-line bg-surface p-5 text-center transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-card sm:min-h-48 sm:p-6"
               href={`/produk?brand=${encodeURIComponent(slug)}`}
             >
-              <span className="flex h-24 w-full items-center justify-center sm:h-28">
+              <span className="flex h-20 w-full items-center justify-center sm:h-24">
                 {logo ? (
                   <Image
                     alt=""
@@ -51,14 +56,14 @@ async function BrandGrid() {
                     width={220}
                   />
                 ) : (
-                  <span aria-hidden="true" className="line-clamp-2 text-2xl font-extrabold tracking-tight text-brand sm:text-3xl">
+                  <span className="line-clamp-2 text-xl font-extrabold tracking-tight text-ink-soft transition-colors group-hover:text-brand sm:text-2xl">
                     {name}
                   </span>
                 )}
               </span>
-              <span className="mt-4 flex w-full items-center justify-between gap-2 border-t border-line pt-3 text-sm">
-                <span className="truncate font-semibold text-ink-soft">{name}</span>
-                <span className="shrink-0 tabular-nums text-muted">{count} produk</span>
+              <span className="inline-flex items-center gap-1 text-sm font-medium tabular-nums text-muted transition-colors group-hover:text-brand">
+                {count} produk
+                <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>
           </li>

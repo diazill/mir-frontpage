@@ -66,6 +66,32 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
+export function LockIcon(props: IconProps) {
+  return (
+    <Outline {...props}>
+      <rect height="10" rx="2" width="16" x="4" y="10" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </Outline>
+  );
+}
+
+export function UserIcon(props: IconProps) {
+  return (
+    <Outline {...props}>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </Outline>
+  );
+}
+
+export function TrashIcon(props: IconProps) {
+  return (
+    <Outline {...props}>
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+    </Outline>
+  );
+}
+
 export function CloseIcon(props: IconProps) {
   return (
     <Outline {...props}>

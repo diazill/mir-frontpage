@@ -3,7 +3,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import Breadcrumb from "@/components/breadcrumb";
 import CatalogError from "@/components/catalog-error";
-import { ArrowLeftIcon } from "@/components/icons";
 import { formatPrice, formatWeight } from "@/lib/format";
 import ProductGallery from "./product-gallery";
 import ProductInquiry from "./product-inquiry";
@@ -143,18 +142,15 @@ function ProductDetail({ product, whatsapp }: { product: StorefrontProduct; what
           <ProductGallery images={product.images} title={product.title} />
 
           <div className="lg:sticky lg:top-40">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${
-                  inStock ? "bg-success-tint text-success" : "bg-danger-tint text-danger"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 rounded-full ${inStock ? "bg-success-dot" : "bg-danger-dot"}`}
-                />
-                {inStock ? "Tersedia" : "Stok habis"}
-              </span>
+            {/* In stock is the normal case and needs no label; only sold-out
+                and the store's pick are called out. */}
+            <div className="flex flex-wrap items-center gap-2 empty:hidden">
+              {!inStock && (
+                <span className="inline-flex items-center gap-2 rounded-full bg-danger-tint px-3 py-1.5 text-xs font-bold text-danger">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-danger-dot" />
+                  Stok habis
+                </span>
+              )}
               {product.badge && (
                 <span className="rounded-full bg-brand-tint px-3 py-1.5 text-xs font-semibold text-sage">
                   {product.badge}
@@ -189,6 +185,7 @@ function ProductDetail({ product, whatsapp }: { product: StorefrontProduct; what
             </p>
 
             <ProductInquiry
+              price={product.price}
               productId={product.id}
               stockStatus={product.stockStatus}
               title={product.title}
@@ -203,14 +200,6 @@ function ProductDetail({ product, whatsapp }: { product: StorefrontProduct; what
                   "Deskripsi produk ini belum tersedia. Tanyakan detailnya ke tim MIR lewat WhatsApp."}
               </p>
             </div>
-
-            <Link
-              className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-sage transition-colors hover:text-brand"
-              href="/produk"
-            >
-              <ArrowLeftIcon className="h-4 w-4" />
-              Kembali ke semua produk
-            </Link>
           </div>
         </div>
       </div>

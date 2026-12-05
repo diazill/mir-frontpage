@@ -12,8 +12,10 @@ const LINKS = [
   { href: "/kontak", label: "Kontak" },
 ] as const;
 
-const linkClassName =
-  "inline-flex min-h-11 items-center rounded-full px-3 transition-colors hover:text-brand";
+const linkClassName = "inline-flex min-h-10 items-center rounded-full px-2.5 transition-colors sm:px-3.5";
+// Hover gets a light pill; the current page gets a solid one, so the two never look alike.
+const idleClassName = "hover:bg-brand-tint hover:text-brand";
+const activeClassName = "bg-brand text-white";
 
 function isActive(pathname: string | null, href: string) {
   if (!pathname) return false;
@@ -35,9 +37,7 @@ export function MainNavLinks({
     return (
       <Link
         aria-current={active ? "page" : undefined}
-        className={`${linkClassName} ${
-          active ? "bg-brand-tint text-brand" : ""
-        }`}
+        className={`${linkClassName} ${active ? activeClassName : idleClassName}`}
         href={href}
         key={href}
       >
@@ -47,10 +47,13 @@ export function MainNavLinks({
   }
 
   return (
-    <nav aria-label="Navigasi utama" className="border-t border-line bg-surface">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-1 px-4 py-1 text-sm font-semibold text-ink-soft sm:gap-x-2 sm:px-8">
+    <nav aria-label="Navigasi utama">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-0.5 gap-y-1 px-3 pb-2.5 text-sm font-semibold text-ink-soft sm:gap-x-2 sm:px-8">
         {renderLink(productLink)}
-        <AnimalMenu categories={categories} className={linkClassName} />
+        <AnimalMenu
+          categories={categories}
+          className={`${linkClassName} ${idleClassName} aria-expanded:bg-brand-tint aria-expanded:text-brand`}
+        />
         {otherLinks.map(renderLink)}
       </div>
     </nav>
