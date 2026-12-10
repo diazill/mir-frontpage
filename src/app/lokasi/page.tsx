@@ -58,7 +58,7 @@ export default async function StoreLocationPage() {
               title="Peta lokasi toko MIR di Tingkir, Salatiga"
             />
             <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand-fg">
                 <PinIcon className="h-6 w-6" />
               </span>
               <address className="mt-5 text-base not-italic leading-7 text-body">

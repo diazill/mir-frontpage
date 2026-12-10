@@ -84,7 +84,7 @@ export function LoginForm() {
         />
         <PasswordField autoComplete="current-password" error={state.fields?.password} label="Kata sandi" name="password" required />
         <div className="text-right">
-          <Link className="text-sm font-semibold text-sage hover:text-brand" href="/lupa-sandi">
+          <Link className="text-sm font-semibold text-sage hover:text-brand-fg" href="/lupa-sandi">
             Lupa kata sandi?
           </Link>
         </div>
@@ -93,7 +93,7 @@ export function LoginForm() {
       <OtherMethods />
       <p className="mt-6 text-center text-sm text-body">
         Belum punya akun?{" "}
-        <Link className="font-semibold text-brand hover:underline" href={`/daftar${next !== "/akun" ? `?next=${encodeURIComponent(next)}` : ""}`}>
+        <Link className="font-semibold text-brand-fg hover:underline" href={`/daftar${next !== "/akun" ? `?next=${encodeURIComponent(next)}` : ""}`}>
           Daftar
         </Link>
       </p>
@@ -144,7 +144,7 @@ export function RegisterForm() {
       </form>
       <p className="mt-6 text-center text-sm text-body">
         Sudah punya akun?{" "}
-        <Link className="font-semibold text-brand hover:underline" href="/masuk">
+        <Link className="font-semibold text-brand-fg hover:underline" href="/masuk">
           Masuk
         </Link>
       </p>
@@ -158,7 +158,7 @@ export function ForgotPasswordForm() {
     return (
       <div className="space-y-4">
         <FormMessage message={state.message} status="success" />
-        <Link className="inline-flex text-sm font-semibold text-brand hover:underline" href="/masuk">
+        <Link className="inline-flex text-sm font-semibold text-brand-fg hover:underline" href="/masuk">
           Kembali ke halaman masuk
         </Link>
       </div>
@@ -195,7 +195,7 @@ export function ResetPasswordForm() {
     return (
       <div className="space-y-4">
         <FormMessage message="Tautan reset tidak lengkap. Minta tautan baru." status="error" />
-        <Link className="inline-flex text-sm font-semibold text-brand hover:underline" href="/lupa-sandi">
+        <Link className="inline-flex text-sm font-semibold text-brand-fg hover:underline" href="/lupa-sandi">
           Minta tautan baru
         </Link>
       </div>
@@ -220,7 +220,7 @@ export function ResetPasswordForm() {
       />
       <SubmitButton pendingText="Menyimpan…">Simpan kata sandi</SubmitButton>
       {state.status === "error" && state.message?.includes("Minta tautan baru") && (
-        <Link className="inline-flex text-sm font-semibold text-brand hover:underline" href="/lupa-sandi">
+        <Link className="inline-flex text-sm font-semibold text-brand-fg hover:underline" href="/lupa-sandi">
           Minta tautan baru
         </Link>
       )}

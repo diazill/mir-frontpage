@@ -44,7 +44,7 @@ function contactChannels(store: StoreInfo) {
 }
 
 const secondaryButtonClassName =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong px-5 text-sm font-semibold text-brand transition-colors hover:bg-brand-tint";
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-line-strong px-5 text-sm font-semibold text-brand-fg transition-colors hover:bg-brand-tint";
 
 export default async function ContactPage() {
   const store = await getStoreInfo();
@@ -63,11 +63,11 @@ export default async function ContactPage() {
         <ul className="mt-10 grid gap-4 md:grid-cols-3">
           {channels.map(({ title, detail, note, href, action, external, icon: Icon }) => (
             <li className="flex flex-col rounded-3xl border border-line bg-surface p-6" key={title}>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand-fg">
                 <Icon className="h-6 w-6" />
               </span>
               <h2 className="mt-4 text-lg font-semibold text-ink">{title}</h2>
-              <p className="mt-1 text-sm font-semibold text-brand [overflow-wrap:anywhere]">{detail}</p>
+              <p className="mt-1 text-sm font-semibold text-brand-fg [overflow-wrap:anywhere]">{detail}</p>
               <p className="mt-2 flex-1 text-sm leading-6 text-body">{note}</p>
               <a
                 className="mt-5 inline-flex min-h-11 items-center justify-center self-start rounded-full bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-strong"

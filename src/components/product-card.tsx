@@ -1,5 +1,6 @@
 "use client";
 
+import { canOptimize } from "@/lib/images";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -24,7 +25,7 @@ function CartControl({ product, quantity }: { product: ProductCardData; quantity
     return (
       <button
         aria-label={`Tambah ${product.title} ke keranjang`}
-        className="relative z-10 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-brand/30 bg-surface text-sm font-semibold text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white active:scale-[0.98]"
+        className="relative z-10 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-brand/30 bg-surface text-sm font-semibold text-brand-fg transition-colors hover:border-brand hover:bg-brand hover:text-white active:scale-[0.98]"
         onClick={() => addToCart(product.id)}
         type="button"
       >
@@ -68,7 +69,8 @@ function CartControl({ product, quantity }: { product: ProductCardData; quantity
   );
 }
 
-export default function ProductCard({ product }: { product: ProductCardData }) {
+/** `eager`: load the photo right away (cards in the first visible row). */
+export default function ProductCard({ product, eager = false }: { product: ProductCardData; eager?: boolean }) {
   const href = `/produk/${product.slug}`;
   const inStock = product.stockStatus === "tersedia";
   const quantity = useCart()[product.id] ?? 0;
@@ -81,15 +83,17 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
     >
       {/* Photo sits in its own tinted frame with padding, so packshots with
           white backgrounds and full-bleed photos both look intentional. */}
-      <div className="relative aspect-square overflow-hidden rounded-xl bg-canvas">
+      <div className={`relative aspect-square overflow-hidden rounded-xl ${product.image ? "bg-photo" : "bg-canvas"}`}>
         {product.image ? (
           <Image
             alt=""
             className="h-full w-full object-contain p-2.5 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.04] sm:p-3"
+            fetchPriority={eager ? "high" : undefined}
             height={800}
+            loading={eager ? "eager" : undefined}
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 240px"
             src={product.image}
-            unoptimized
+            unoptimized={!canOptimize(product.image)}
             width={800}
           />
         ) : (
@@ -106,7 +110,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         {quantity > 0 && (
           <span
             aria-hidden="true"
-            className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-ink/85 px-2 py-1 text-xs font-semibold tabular-nums text-white"
+            className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-scrim/85 px-2 py-1 text-xs font-semibold tabular-nums text-white"
           >
             <CheckIcon className="h-3.5 w-3.5" />
             {quantity}
@@ -122,7 +126,7 @@ export default function ProductCard({ product }: { product: ProductCardData }) {
         {/* The title link's overlay makes the whole card clickable while the
             add button stays a separate target above it. */}
         <h3 className="mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 text-ink">
-          <Link className="after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-brand" href={href}>
+          <Link className="after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:text-brand-fg" href={href}>
             {product.title}
           </Link>
         </h3>

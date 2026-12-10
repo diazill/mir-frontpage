@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` follows the class the theme script puts on <html>, not only the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Design tokens. Components use these names (bg-brand, text-muted, border-line)
  * instead of raw hex values. Text colors are checked for WCAG AA (4.5:1) on
@@ -14,6 +17,10 @@
   --color-brand-soft: #e9eddf;
   --color-brand-tint: #f0f3eb;
   --color-sage: #4c6b55;
+  /* Brand green as text. Same as brand in light mode; lighter in dark mode,
+     where `brand` stays a fill behind white text. */
+  --color-brand-fg: #1e513c;
+  --color-brand-fg-strong: #173e2e;
 
   /* Text */
   --color-ink: #21372b;
@@ -24,6 +31,13 @@
   /* Terracotta accent: `accent` is safe for text, `accent-mark` is decorative. */
   --color-accent: #a2552e;
   --color-accent-mark: #d18655;
+
+  /* Fills behind white text. They keep their value in dark mode. */
+  --color-accent-fill: #a2552e;
+  --color-sage-fill: #4c6b55;
+  --color-forest: #1e513c;
+  /* Dark overlay for toasts, photo badges and dialog backdrops. */
+  --color-scrim: #21372b;
 
   /* Taken from the real shopfront: the maroon "Sedia:" banner and tape. */
   --color-banner: #8a2d35;
@@ -36,6 +50,9 @@
   --color-cream: #fffdf8;
   --color-line: #e8e5dc;
   --color-line-strong: #cfd8c9;
+  /* Behind product photos that blend in with mix-blend-multiply. Stays light
+     in dark mode so white packshots don't turn into grey boxes. */
+  --color-photo: #fbfaf6;
 
   /* Status */
   --color-success: #27643d;
@@ -105,6 +122,55 @@
   --shadow-hero: 0 28px 70px -35px rgb(27 58 40 / 0.5);
 }
 
+/*
+ * Dark mode: the same token names with dark values. The theme script in the
+ * root layout sets `.dark` on <html> from the saved choice or the OS setting.
+ */
+:root.dark {
+  color-scheme: dark;
+
+  --color-brand: #2b6b50;
+  --color-brand-strong: #347c5e;
+  --color-brand-soft: #223529;
+  --color-brand-tint: #1c2b22;
+  --color-sage: #9fc5aa;
+  --color-brand-fg: #8fd0a8;
+  --color-brand-fg-strong: #b4e4c5;
+
+  --color-ink: #e8ede6;
+  --color-ink-soft: #d2dbd1;
+  --color-body: #b0bcb3;
+  --color-muted: #98a59b;
+
+  --color-accent: #eaa47a;
+  --color-accent-mark: #d18655;
+  --color-scrim: #050806;
+
+  --color-tape: #d8cdb3;
+
+  --color-canvas: #111714;
+  --color-surface: #18201b;
+  --color-sand: #212a24;
+  --color-cream: #141b17;
+  --color-line: #29342d;
+  --color-line-strong: #3a483f;
+  --color-photo: #ebe7dd;
+
+  --color-success: #86d39f;
+  --color-success-tint: #18301f;
+  --color-success-dot: #52b06f;
+  --color-danger: #f0a08a;
+  --color-danger-tint: #3a211b;
+  --color-danger-dot: #cf7d65;
+  --color-notice: #ddc6a6;
+  --color-notice-tint: #29231a;
+  --color-notice-line: #4a3f2d;
+
+  --shadow-card: 0 12px 30px -20px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 20px 50px -18px rgb(0 0 0 / 0.75);
+  --shadow-hero: 0 28px 70px -30px rgb(0 0 0 / 0.8);
+}
+
 @layer base {
   html {
     /* Keeps anchor targets clear of the sticky header. */
@@ -123,7 +189,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-brand-fg);
     outline-offset: 2px;
   }
 

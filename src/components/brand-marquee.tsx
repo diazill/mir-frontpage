@@ -31,7 +31,10 @@ export default function BrandMarquee({ brands }: { brands: MarqueeBrand[] }) {
               <li aria-hidden={isRepeat || undefined} className="shrink-0 px-5 sm:px-8" key={`${copyIndex}-${index}`}>
                 <Link
                   aria-label={`${brand.name}, ${brand.count} produk`}
-                  className="flex h-20 min-w-28 items-center justify-center rounded-xl px-2 transition-transform hover:scale-105"
+                  className={`flex h-20 min-w-28 items-center justify-center rounded-xl px-2 transition-transform hover:scale-105 ${
+                    // Many logos are dark ink drawn for white paper; give them a light card in dark mode.
+                    brand.logo ? "dark:bg-photo dark:px-4" : ""
+                  }`}
                   href={`/produk?brand=${encodeURIComponent(brand.slug)}`}
                   tabIndex={isRepeat ? -1 : undefined}
                 >
@@ -45,7 +48,7 @@ export default function BrandMarquee({ brands }: { brands: MarqueeBrand[] }) {
                       width={160}
                     />
                   ) : (
-                    <span className="text-2xl font-extrabold tracking-tight text-brand">{brand.name}</span>
+                    <span className="text-2xl font-extrabold tracking-tight text-brand-fg">{brand.name}</span>
                   )}
                 </Link>
               </li>

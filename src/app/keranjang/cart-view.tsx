@@ -1,5 +1,6 @@
 "use client";
 
+import { canOptimize } from "@/lib/images";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -92,7 +93,7 @@ function UndoToast({ toast, onDone }: { toast: Toast; onDone: () => void }) {
 
   return (
     <div
-      className={`fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-ink py-2 pl-4 pr-2 text-sm text-white shadow-pop ${
+      className={`fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-scrim py-2 pl-4 pr-2 text-sm text-white shadow-pop ${
         leaving ? "animate-toast-out" : "animate-toast-in"
       }`}
       role="status"
@@ -261,7 +262,7 @@ export default function CartView({ whatsapp }: { whatsapp: string }) {
     return (
       <>
         <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-14 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-tint text-brand">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-tint text-brand-fg">
             <CartIcon className="h-7 w-7" />
           </span>
           <p className="mt-4 text-lg font-semibold text-ink">Keranjangmu masih kosong</p>
@@ -287,7 +288,7 @@ export default function CartView({ whatsapp }: { whatsapp: string }) {
         {lookupFailed && (
           <div className="mb-4 rounded-2xl border border-notice-line bg-notice-tint p-4 text-sm text-notice" role="alert">
             Harga terbaru belum bisa dimuat.{" "}
-            <button className="font-semibold text-brand underline" onClick={() => setRetry((n) => n + 1)} type="button">
+            <button className="font-semibold text-brand-fg underline" onClick={() => setRetry((n) => n + 1)} type="button">
               Coba lagi
             </button>
           </div>
@@ -299,14 +300,14 @@ export default function CartView({ whatsapp }: { whatsapp: string }) {
             const title = product?.title ?? "Produk";
             return (
               <li className="flex gap-3 p-3 sm:gap-4 sm:p-4" key={id}>
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-canvas sm:h-24 sm:w-24">
+                <div className={`flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:h-24 sm:w-24 ${product?.image ? "bg-photo" : "bg-canvas"}`}>
                   {product?.image ? (
                     <Image
                       alt=""
                       className="h-full w-full object-contain p-2 mix-blend-multiply"
                       height={96}
                       src={product.image}
-                      unoptimized
+                      unoptimized={!canOptimize(product.image)}
                       width={96}
                     />
                   ) : (
@@ -320,7 +321,7 @@ export default function CartView({ whatsapp }: { whatsapp: string }) {
                       {product ? (
                         <>
                           {product.brand && <p className="text-xs font-semibold text-sage">{product.brand}</p>}
-                          <Link className="line-clamp-2 text-sm font-medium text-ink hover:text-brand" href={`/produk/${product.slug}`}>
+                          <Link className="line-clamp-2 text-sm font-medium text-ink hover:text-brand-fg" href={`/produk/${product.slug}`}>
                             {product.title}
                           </Link>
                           <p className="mt-0.5 text-xs text-muted">
@@ -369,7 +370,7 @@ export default function CartView({ whatsapp }: { whatsapp: string }) {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <Link
-            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-sage transition-colors hover:bg-brand-tint hover:text-brand"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-sage transition-colors hover:bg-brand-tint hover:text-brand-fg"
             href="/produk"
           >
             <PlusIcon className="h-4 w-4" />
@@ -431,8 +432,8 @@ export default function CartView({ whatsapp }: { whatsapp: string }) {
           <div className="mt-2 grid grid-cols-2 gap-2">
             {(Object.keys(FULFILMENT_LABEL) as Fulfilment[]).map((value) => (
               <label
-                className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${
-                  fulfilment === value ? "border-brand bg-brand-tint text-brand" : "border-line text-body hover:bg-canvas"
+                className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-fg ${
+                  fulfilment === value ? "border-brand bg-brand-tint text-brand-fg" : "border-line text-body hover:bg-canvas"
                 }`}
                 key={value}
               >
@@ -522,7 +523,7 @@ export default function CartView({ whatsapp }: { whatsapp: string }) {
 
       <dialog
         aria-labelledby={clearTitleId}
-        className="m-auto w-[min(100%-2rem,24rem)] rounded-2xl bg-surface p-0 text-ink shadow-pop backdrop:bg-ink/40 open:animate-dialog-in"
+        className="m-auto w-[min(100%-2rem,24rem)] rounded-2xl bg-surface p-0 text-ink shadow-pop backdrop:bg-scrim/40 open:animate-dialog-in"
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}

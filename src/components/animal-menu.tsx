@@ -85,7 +85,7 @@ export default function AnimalMenu({
           {categories.map((category) => (
             <li key={category.slug}>
               <Link
-                className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-sand hover:text-brand"
+                className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-sand hover:text-brand-fg"
                 href={`/produk?kategori=${encodeURIComponent(category.slug)}`}
                 onClick={() => setIsOpen(false)}
               >
@@ -96,7 +96,7 @@ export default function AnimalMenu({
           ))}
           <li className="mt-1 border-t border-line pt-1">
             <Link
-              className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-sage transition-colors hover:bg-sand hover:text-brand"
+              className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-sage transition-colors hover:bg-sand hover:text-brand-fg"
               href="/produk"
               onClick={() => setIsOpen(false)}
             >

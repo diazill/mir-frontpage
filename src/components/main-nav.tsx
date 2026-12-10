@@ -14,7 +14,7 @@ const LINKS = [
 
 const linkClassName = "inline-flex min-h-10 items-center rounded-full px-2.5 transition-colors sm:px-3.5";
 // Hover gets a light pill; the current page gets a solid one, so the two never look alike.
-const idleClassName = "hover:bg-brand-tint hover:text-brand";
+const idleClassName = "hover:bg-brand-tint hover:text-brand-fg";
 const activeClassName = "bg-brand text-white";
 
 function isActive(pathname: string | null, href: string) {
@@ -52,7 +52,7 @@ export function MainNavLinks({
         {renderLink(productLink)}
         <AnimalMenu
           categories={categories}
-          className={`${linkClassName} ${idleClassName} aria-expanded:bg-brand-tint aria-expanded:text-brand`}
+          className={`${linkClassName} ${idleClassName} aria-expanded:bg-brand-tint aria-expanded:text-brand-fg`}
         />
         {otherLinks.map(renderLink)}
       </div>

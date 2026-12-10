@@ -58,7 +58,7 @@ export function PasswordField(props: Omit<Parameters<typeof Field>[0], "type">) 
       <button
         aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
         aria-pressed={visible}
-        className="absolute right-0 top-[1.625rem] flex h-11 w-11 items-center justify-center rounded-xl text-muted transition-colors hover:text-brand"
+        className="absolute right-0 top-[1.625rem] flex h-11 w-11 items-center justify-center rounded-xl text-muted transition-colors hover:text-brand-fg"
         onClick={() => setVisible((value) => !value)}
         title={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
         type="button"

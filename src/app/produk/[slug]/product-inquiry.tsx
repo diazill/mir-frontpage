@@ -125,7 +125,7 @@ export default function ProductInquiry({
       {inCart > 0 && addedCount === null && (
         <p className="mt-2 text-sm text-muted">
           {inCart} sudah ada di{" "}
-          <Link className="font-semibold text-brand underline-offset-2 hover:underline" href="/keranjang">
+          <Link className="font-semibold text-brand-fg underline-offset-2 hover:underline" href="/keranjang">
             keranjang
           </Link>
           .
@@ -156,7 +156,7 @@ export default function ProductInquiry({
           )}
         </button>
         <a
-          className={`${actionClassName} border border-brand/40 bg-surface text-brand hover:border-brand hover:bg-brand-tint`}
+          className={`${actionClassName} border border-brand/40 bg-surface text-brand-fg hover:border-brand hover:bg-brand-tint`}
           href={whatsappHref(whatsapp, message)}
           rel="noreferrer"
           target="_blank"

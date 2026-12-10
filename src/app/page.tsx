@@ -11,6 +11,7 @@ import {
   WhatsAppIcon,
 } from "@/components/icons";
 import ProductCard, { ProductGrid, ProductGridSkeleton } from "@/components/product-card";
+import RecentlyViewed from "@/components/recently-viewed";
 import { getStorefrontCatalog } from "@/lib/catalog";
 import { inStockFirst } from "@/lib/search";
 import JsonLd from "@/lib/json-ld";
@@ -84,7 +85,7 @@ async function FeaturedProducts() {
     return (
       <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-12 text-center">
         <p className="text-base font-semibold text-ink-soft">Belum ada produk pilihan</p>
-        <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand hover:text-brand-strong" href="/produk">
+        <Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand-fg hover:text-brand-fg-strong" href="/produk">
           Lihat semua produk
         </Link>
       </div>
@@ -149,7 +150,7 @@ export default async function Home() {
                 <ArrowRightIcon className="h-4 w-4" />
               </Link>
               <a
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-brand transition-colors hover:bg-brand-tint"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-brand-fg transition-colors hover:bg-brand-tint"
                 href="#pilihan"
               >
                 Produk pilihan
@@ -171,7 +172,7 @@ export default async function Home() {
                   alt="Tampak depan toko MIR Pakan Ternak dengan spanduk pakan burung, ayam, dan kucing"
                   className="h-full w-full object-cover object-center"
                   height={800}
-                  priority
+                  preload
                   sizes="(max-width: 768px) 90vw, 520px"
                   src="/images/reference/storefront.webp"
                   width={653}
@@ -180,7 +181,7 @@ export default async function Home() {
               <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-sm">
                 <span className="font-semibold text-ink-soft">Toko MIR, {store.shortAddress}</span>
                 <a
-                  className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand hover:text-brand-strong"
+                  className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand-fg hover:text-brand-fg-strong"
                   href={store.mapsUrl}
                   rel="noreferrer"
                   target="_blank"
@@ -206,11 +207,11 @@ export default async function Home() {
           {facts.map(({ icon: Icon, title, text, href, external }) => (
             <li key={title}>
               <a
-                className="flex items-center gap-3 rounded-lg py-4 transition-colors hover:text-brand sm:px-5"
+                className="flex items-center gap-3 rounded-lg py-4 transition-colors hover:text-brand-fg sm:px-5"
                 href={href}
                 {...(external ? { rel: "noreferrer", target: "_blank" } : {})}
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand-fg">
                   <Icon />
                 </span>
                 <span className="min-w-0">
@@ -228,7 +229,7 @@ export default async function Home() {
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Pilihan MIR</h2>
             <Link
-              className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand hover:text-brand-strong"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-fg hover:text-brand-fg-strong"
               href="/produk"
             >
               Lihat semua produk
@@ -238,6 +239,8 @@ export default async function Home() {
           <Suspense fallback={<ProductGridSkeleton count={5} />}>
             <FeaturedProducts />
           </Suspense>
+          {/* Only appears for visitors who have opened products before. */}
+          <RecentlyViewed className="mt-14" />
         </div>
       </section>
 

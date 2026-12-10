@@ -30,7 +30,7 @@ function Section({ id, title, icon, children }: { id: string; title: string; ico
   return (
     <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6" id={id}>
       <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-tint text-brand">{icon}</span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-tint text-brand-fg">{icon}</span>
         {title}
       </h2>
       <div className="mt-5">{children}</div>
@@ -80,7 +80,7 @@ export function ProfileSection({ account }: { account: CustomerAccount }) {
           {account.email && !account.email_verified && (
             <div className="mt-2 space-y-2">
               <button
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-4 text-sm font-semibold text-brand hover:bg-brand-tint disabled:opacity-60"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-4 text-sm font-semibold text-brand-fg hover:bg-brand-tint disabled:opacity-60"
                 disabled={resending}
                 onClick={() => startResend(async () => setResendState(await resendVerification()))}
                 type="button"
@@ -212,7 +212,7 @@ function AddressForm({ address, onDone }: { address?: CustomerAddress; onDone: (
         <div className="w-full sm:w-48">
           <SubmitButton pendingText="Menyimpan…">{address ? "Simpan perubahan" : "Simpan alamat"}</SubmitButton>
         </div>
-        <button className="min-h-12 rounded-full px-5 text-sm font-semibold text-sage hover:bg-surface hover:text-brand" onClick={onDone} type="button">
+        <button className="min-h-12 rounded-full px-5 text-sm font-semibold text-sage hover:bg-surface hover:text-brand-fg" onClick={onDone} type="button">
           Batal
         </button>
       </div>
@@ -286,7 +286,7 @@ export function AddressBook({ addresses }: { addresses: CustomerAddress[] }) {
                 </button>
                 {!address.is_default && (
                   <button
-                    className="min-h-10 rounded-full border border-line-strong px-4 text-sm font-semibold text-brand hover:bg-brand-tint disabled:opacity-60"
+                    className="min-h-10 rounded-full border border-line-strong px-4 text-sm font-semibold text-brand-fg hover:bg-brand-tint disabled:opacity-60"
                     disabled={pending}
                     onClick={() => run(() => setDefaultAddress(address.id))}
                     type="button"
@@ -316,7 +316,7 @@ export function AddressBook({ addresses }: { addresses: CustomerAddress[] }) {
       ) : (
         addresses.length < 10 && (
           <button
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-dashed border-line-strong px-5 text-sm font-semibold text-brand hover:bg-brand-tint"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-dashed border-line-strong px-5 text-sm font-semibold text-brand-fg hover:bg-brand-tint"
             onClick={() => {
               setNotice(null);
               setEditing("new");
@@ -331,7 +331,7 @@ export function AddressBook({ addresses }: { addresses: CustomerAddress[] }) {
 
       <dialog
         aria-labelledby="hapus-alamat"
-        className="m-auto w-[min(100%-2rem,24rem)] rounded-2xl bg-surface p-0 text-ink shadow-pop backdrop:bg-ink/40 open:animate-dialog-in"
+        className="m-auto w-[min(100%-2rem,24rem)] rounded-2xl bg-surface p-0 text-ink shadow-pop backdrop:bg-scrim/40 open:animate-dialog-in"
         onClose={() => setConfirmDelete(null)}
         ref={dialogRef}
       >

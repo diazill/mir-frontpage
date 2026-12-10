@@ -26,7 +26,7 @@ export default async function CatalogError({
       )}
       <div className="mt-4 flex flex-wrap gap-3">
         <a
-          className="inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 font-semibold text-brand transition-colors hover:bg-brand-tint"
+          className="inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 font-semibold text-brand-fg transition-colors hover:bg-brand-tint"
           href={retryHref}
         >
           Muat ulang

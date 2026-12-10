@@ -72,7 +72,7 @@ export default async function AboutPage() {
               Toko buka {store.hoursSummary}. Di luar jam itu, kamu tetap
               bisa cek harga di katalog dan kirim pesan lewat WhatsApp.
             </p>
-            <p className="mt-5 text-sm font-semibold tracking-wide text-brand">#MIRsayangternak</p>
+            <p className="mt-5 text-sm font-semibold tracking-wide text-brand-fg">#MIRsayangternak</p>
           </div>
 
           <div className="mx-auto w-full max-w-[540px] lg:ml-auto">
@@ -81,7 +81,7 @@ export default async function AboutPage() {
                 alt="Tampak depan toko MIR Pakan Ternak di Salatiga"
                 className="h-full w-full object-cover object-center"
                 height={800}
-                priority
+                preload
                 sizes="(max-width: 1024px) 90vw, 540px"
                 src="/images/reference/storefront.webp"
                 width={653}
@@ -103,7 +103,7 @@ export default async function AboutPage() {
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {services.map(({ title, description, icon: Icon }) => (
               <li className="rounded-3xl border border-line bg-canvas p-5 sm:p-6" key={title}>
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand-fg">
                   <Icon className="h-6 w-6" />
                 </span>
                 <h3 className="mt-4 text-base font-semibold text-ink">{title}</h3>
@@ -125,7 +125,7 @@ export default async function AboutPage() {
               daftar merek yang dijual MIR.
             </p>
             <Link
-              className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand transition-colors hover:text-brand-strong"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-fg transition-colors hover:text-brand-fg-strong"
               href="/brand"
             >
               Lihat daftar brand
@@ -139,7 +139,7 @@ export default async function AboutPage() {
                   className="flex flex-col items-center gap-3 rounded-3xl border border-line bg-surface px-3 py-6 text-center transition-colors hover:border-line-strong hover:bg-brand-tint sm:py-8"
                   href={`/produk?kategori=${encodeURIComponent(animal.slug)}`}
                 >
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-soft text-brand">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-soft text-brand-fg">
                     <CategoryIcon category={animal.name} className="h-7 w-7" />
                   </span>
                   <span className="text-sm font-semibold text-ink sm:text-base">{animal.name}</span>
@@ -160,7 +160,7 @@ export default async function AboutPage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <a
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-brand transition-colors hover:bg-brand-tint"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-forest transition-colors hover:bg-brand-tint"
               href={store.whatsappUrl}
               rel="noreferrer"
               target="_blank"

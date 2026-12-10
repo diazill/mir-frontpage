@@ -1,5 +1,6 @@
 "use client";
 
+import { canOptimize } from "@/lib/images";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
@@ -212,7 +213,7 @@ export default function HeaderSearch() {
                     className="h-full w-full object-contain p-1"
                     height={44}
                     src={product.image}
-                    unoptimized
+                    unoptimized={!canOptimize(product.image)}
                     width={44}
                   />
                 ) : (
@@ -227,7 +228,7 @@ export default function HeaderSearch() {
                   {[product.brand, product.category].filter(Boolean).join(" · ")}
                 </span>
               </span>
-              <span className="shrink-0 text-xs font-semibold tabular-nums text-brand">
+              <span className="shrink-0 text-xs font-semibold tabular-nums text-brand-fg">
                 {formatPrice(product.price)}
               </span>
             </li>

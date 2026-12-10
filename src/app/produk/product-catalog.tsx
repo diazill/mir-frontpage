@@ -61,7 +61,7 @@ type FilterPanelProps = {
 
 const optionClassName = (active: boolean) =>
   `flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm transition-colors ${
-    active ? "bg-brand-tint font-semibold text-brand" : "text-body hover:bg-canvas hover:text-ink-soft"
+    active ? "bg-brand-tint font-semibold text-brand-fg" : "text-body hover:bg-canvas hover:text-ink-soft"
   }`;
 
 /** Rupiah amount from a URL param; null when absent or not a positive number. */
@@ -150,7 +150,7 @@ function PriceFilter({
         </button>
         {(min !== null || max !== null) && (
           <button
-            className="min-h-11 rounded-lg px-3 text-sm font-semibold text-sage hover:bg-canvas hover:text-brand"
+            className="min-h-11 rounded-lg px-3 text-sm font-semibold text-sage hover:bg-canvas hover:text-brand-fg"
             onClick={() => onApply(null, null)}
             type="button"
           >
@@ -242,7 +242,7 @@ function BrandFilter({
       {!query && brands.length > BRANDS_SHOWN && (
         <button
           aria-expanded={showAll}
-          className="mt-1 min-h-11 px-2.5 text-sm font-semibold text-sage hover:text-brand"
+          className="mt-1 min-h-11 px-2.5 text-sm font-semibold text-sage hover:text-brand-fg"
           onClick={() => setShowAll((value) => !value)}
           type="button"
         >
@@ -459,12 +459,13 @@ export default function ProductCatalog({
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8">
       <aside aria-label="Filter produk" className="hidden rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-40 lg:block">
+        <h2 className="sr-only">Filter produk</h2>
         <FilterPanel idPrefix="side" {...panelProps} />
       </aside>
 
       <dialog
         aria-labelledby={dialogTitleId}
-        className="m-0 mt-auto max-h-[85dvh] w-full max-w-none flex-col rounded-t-3xl bg-surface p-0 text-ink backdrop:bg-ink/40 open:flex lg:hidden"
+        className="m-0 mt-auto max-h-[85dvh] w-full max-w-none flex-col rounded-t-3xl bg-surface p-0 text-ink backdrop:bg-scrim/40 open:flex lg:hidden"
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
@@ -488,7 +489,7 @@ export default function ProductCatalog({
         </div>
         <div className="flex gap-3 border-t border-line px-5 py-3">
           <button
-            className="min-h-12 flex-1 rounded-full border border-line-strong text-sm font-semibold text-brand hover:bg-brand-tint"
+            className="min-h-12 flex-1 rounded-full border border-line-strong text-sm font-semibold text-brand-fg hover:bg-brand-tint"
             onClick={clearAll}
             type="button"
           >
@@ -556,7 +557,7 @@ export default function ProductCatalog({
               <li key={key}>
                 <button
                   aria-label={`Hapus filter ${label}`}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-brand-tint py-1 pl-3 pr-2 text-sm font-medium text-brand hover:bg-brand-soft"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-brand-tint py-1 pl-3 pr-2 text-sm font-medium text-brand-fg hover:bg-brand-soft"
                   onClick={() => {
                     updateParams(
                       key === "kategori"
@@ -575,7 +576,7 @@ export default function ProductCatalog({
             ))}
             {activeFilters.length > 1 && (
               <li>
-                <button className="min-h-9 px-2 text-sm font-semibold text-sage hover:text-brand" onClick={clearAll} type="button">
+                <button className="min-h-9 px-2 text-sm font-semibold text-sage hover:text-brand-fg" onClick={clearAll} type="button">
                   Hapus semua
                 </button>
               </li>
@@ -584,10 +585,13 @@ export default function ProductCatalog({
         )}
 
         <div className="mt-4">
+          {/* Keeps the heading order h1 > h2 > h3 (card titles are h3). */}
+          <h2 className="sr-only">Daftar produk</h2>
           {shownProducts.length > 0 ? (
             <ProductGrid>
-              {shownProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {shownProducts.map((product, index) => (
+                // The first row is above the fold on most screens: load it first.
+                <ProductCard eager={index < 4} key={product.id} product={product} />
               ))}
             </ProductGrid>
           ) : (
@@ -596,7 +600,7 @@ export default function ProductCatalog({
               <p className="mt-2 text-sm text-muted">Coba kata kunci lain atau hapus sebagian filter.</p>
               {activeFilters.length > 0 && (
                 <button
-                  className="mt-5 inline-flex min-h-11 items-center rounded-full border border-line-strong px-5 text-sm font-semibold text-brand hover:bg-brand-tint"
+                  className="mt-5 inline-flex min-h-11 items-center rounded-full border border-line-strong px-5 text-sm font-semibold text-brand-fg hover:bg-brand-tint"
                   onClick={clearAll}
                   type="button"
                 >
@@ -610,7 +614,7 @@ export default function ProductCatalog({
         {remainingCount > 0 && (
           <div className="mt-8 flex flex-col items-center gap-2">
             <button
-              className="inline-flex min-h-12 items-center justify-center rounded-full border border-line-strong bg-surface px-6 text-sm font-semibold text-brand transition-colors hover:bg-brand-tint"
+              className="inline-flex min-h-12 items-center justify-center rounded-full border border-line-strong bg-surface px-6 text-sm font-semibold text-brand-fg transition-colors hover:bg-brand-tint"
               onClick={() => setPaging({ key: filterKey, count: shownCount + PRODUCTS_PER_BATCH })}
               type="button"
             >

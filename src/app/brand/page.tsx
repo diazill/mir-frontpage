@@ -45,7 +45,12 @@ async function BrandGrid() {
               className="group flex h-full min-h-40 flex-col items-center justify-center gap-4 rounded-2xl border border-line bg-surface p-5 text-center transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-card sm:min-h-48 sm:p-6"
               href={`/produk?brand=${encodeURIComponent(slug)}`}
             >
-              <span className="flex h-20 w-full items-center justify-center sm:h-24">
+              <span
+                className={`flex h-20 w-full items-center justify-center sm:h-24 ${
+                  // Dark logos on a light card in dark mode (see brand-marquee).
+                  logo ? "dark:rounded-xl dark:bg-photo dark:p-2" : ""
+                }`}
+              >
                 {logo ? (
                   <Image
                     alt=""
@@ -56,12 +61,12 @@ async function BrandGrid() {
                     width={220}
                   />
                 ) : (
-                  <span className="line-clamp-2 text-xl font-extrabold tracking-tight text-ink-soft transition-colors group-hover:text-brand sm:text-2xl">
+                  <span className="line-clamp-2 text-xl font-extrabold tracking-tight text-ink-soft transition-colors group-hover:text-brand-fg sm:text-2xl">
                     {name}
                   </span>
                 )}
               </span>
-              <span className="inline-flex items-center gap-1 text-sm font-medium tabular-nums text-muted transition-colors group-hover:text-brand">
+              <span className="inline-flex items-center gap-1 text-sm font-medium tabular-nums text-muted transition-colors group-hover:text-brand-fg">
                 {count} produk
                 <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </span>

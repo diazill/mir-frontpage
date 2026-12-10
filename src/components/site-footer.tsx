@@ -18,15 +18,15 @@ const contactLinkClassName =
 /** Footer markup; the layout shows it with fallback data until the API answers. */
 export function SiteFooterView({ store }: { store: StoreInfo }) {
   return (
-    <footer className="on-dark bg-brand text-white">
+    <footer className="on-dark border-t border-transparent bg-brand text-white dark:border-line dark:bg-cream">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-8 sm:py-14 md:grid-cols-[1.1fr_0.7fr_1.3fr] md:gap-12">
         <div>
-          <Link aria-label={`${store.name}, beranda`} className="inline-flex items-center gap-3" href="/">
+          <Link className="inline-flex items-center gap-3" href="/">
             <Image
               alt=""
               className="h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-1"
               height={44}
-              src="/favicon.ico"
+              src="/images/mir-icon.png"
               width={44}
             />
             <span>
@@ -88,7 +88,7 @@ export function SiteFooterView({ store }: { store: StoreInfo }) {
         </div>
       </div>
 
-      <div className="border-t border-white/10 bg-brand-strong">
+      <div className="border-t border-white/10 bg-brand-strong dark:bg-canvas">
         <p className="mx-auto max-w-7xl px-4 py-4 text-xs text-white/75 sm:px-8">
           © 2026 MIR Pakan Ternak · #MIRsayangternak
         </p>

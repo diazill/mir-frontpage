@@ -9,9 +9,9 @@ import { getBrands, getShopCategories } from "@/lib/catalog";
 // Each animal gets one colour from the MIR palette; extra categories cycle.
 const CATEGORY_COLORS = [
   { card: "bg-brand", ring: "ring-brand" },
-  { card: "bg-accent", ring: "ring-accent" },
+  { card: "bg-accent-fill", ring: "ring-accent" },
   { card: "bg-banner", ring: "ring-banner" },
-  { card: "bg-sage", ring: "ring-sage" },
+  { card: "bg-sage-fill", ring: "ring-sage" },
 ];
 
 /** Big tappable cards per animal, each with an illustration popping out. */
@@ -55,12 +55,12 @@ export async function ShopByAnimal() {
                         width={140}
                       />
                     ) : (
-                      <CategoryIcon category={name} className="h-12 w-12 text-brand" />
+                      <CategoryIcon category={name} className="h-12 w-12 text-brand-fg" />
                     )}
                   </span>
                   <span className="min-w-0">
                     <span className="block text-2xl font-bold tracking-tight sm:text-3xl">{name}</span>
-                    <span className="mt-1 block text-sm text-white/85">{productCount} produk</span>
+                    <span className="mt-1 block text-sm text-white">{productCount} produk</span>
                   </span>
                   <ArrowRightIcon className="ml-auto h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" />
                 </Link>
@@ -96,7 +96,7 @@ export async function FeaturedBrands() {
         <BrandMarquee brands={brands} />
         <div className="mt-4 text-center">
           <Link
-            className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand hover:text-brand-strong"
+            className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-fg hover:text-brand-fg-strong"
             href="/brand"
           >
             Lihat semua brand

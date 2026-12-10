@@ -7,6 +7,7 @@ import CartIndicator from "./cart-indicator";
 import FavoritesIndicator from "./favorites-indicator";
 import HeaderSearch, { HeaderSearchFallback } from "./header-search";
 import MainNav, { MainNavLinks } from "./main-nav";
+import ThemeToggle from "./theme-toggle";
 
 async function NavWithCategories() {
   // Only categories with products, in the dashboard's order. If the API is
@@ -31,7 +32,7 @@ export default function SiteHeader() {
             alt="MIR Pakan Ternak"
             className="h-auto w-[100px] sm:w-[120px]"
             height={58}
-            priority
+            preload
             src="/images/reference/mir-logo.webp"
             width={180}
           />
@@ -42,6 +43,7 @@ export default function SiteHeader() {
         </Suspense>
 
         <div className="order-2 ml-auto flex items-center gap-1 md:order-3 md:ml-0">
+          <ThemeToggle />
           <AccountLink />
           <FavoritesIndicator />
           <CartIndicator />

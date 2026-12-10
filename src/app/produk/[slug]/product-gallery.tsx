@@ -1,5 +1,6 @@
 "use client";
 
+import { canOptimize } from "@/lib/images";
 import Image from "next/image";
 import { useState } from "react";
 import { ImageIcon } from "@/components/icons";
@@ -25,16 +26,16 @@ export default function ProductGallery({
 
   return (
     <div className="min-w-0">
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px] border border-line bg-surface p-5 sm:rounded-[32px] sm:p-8">
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px] border border-line bg-photo p-5 sm:rounded-[32px] sm:p-8">
         {currentImage ? (
           <Image
             alt={images.length > 1 ? `${title}, foto ${currentIndex + 1} dari ${images.length}` : title}
             className="h-full w-full object-contain"
             height={900}
-            priority
+            preload
             sizes="(max-width: 1024px) 100vw, 52vw"
             src={currentImage.url}
-            unoptimized
+            unoptimized={!canOptimize(currentImage.url)}
             width={900}
           />
         ) : (
@@ -46,7 +47,7 @@ export default function ProductGallery({
         {images.length > 1 && (
           <span
             aria-hidden="true"
-            className="absolute bottom-4 right-4 rounded-full bg-ink/80 px-3 py-1.5 text-xs font-semibold tabular-nums text-white"
+            className="absolute bottom-4 right-4 rounded-full bg-scrim/80 px-3 py-1.5 text-xs font-semibold tabular-nums text-white"
           >
             {currentIndex + 1} / {images.length}
           </span>
@@ -60,7 +61,7 @@ export default function ProductGallery({
               <button
                 aria-label={`Tampilkan foto ${index + 1}`}
                 aria-pressed={image.id === selectedId}
-                className={`relative h-20 w-20 overflow-hidden rounded-xl border bg-surface p-1.5 transition-colors sm:h-24 sm:w-24 ${
+                className={`relative h-20 w-20 overflow-hidden rounded-xl border bg-photo p-1.5 transition-colors sm:h-24 sm:w-24 ${
                   image.id === selectedId
                     ? "border-brand ring-2 ring-brand/20"
                     : "border-line hover:border-line-strong"
@@ -74,7 +75,7 @@ export default function ProductGallery({
                   height={96}
                   sizes="96px"
                   src={image.url}
-                  unoptimized
+                  unoptimized={!canOptimize(image.url)}
                   width={96}
                 />
               </button>

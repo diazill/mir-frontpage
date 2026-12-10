@@ -9,10 +9,10 @@ import CartSync, { stopCartSync } from "./cart-sync";
 import { ChevronDownIcon, HeartIcon, LockIcon, LogoutIcon, PinIcon, UserIcon } from "./icons";
 
 const linkClassName =
-  "flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-brand-tint hover:text-brand";
+  "flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-ink-soft transition-colors hover:bg-brand-tint hover:text-brand-fg";
 
 const itemClassName =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-ink transition-colors hover:bg-brand-tint hover:text-brand";
+  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-ink transition-colors hover:bg-brand-tint hover:text-brand-fg";
 
 function readCookie(name: string) {
   const part = document.cookie.split("; ").find((entry) => entry.startsWith(`${name}=`));
@@ -102,7 +102,7 @@ function AccountMenu({ name }: { name: string }) {
         aria-expanded={open}
         aria-label={firstName ? `Menu akun ${firstName}` : "Menu akun"}
         className={`flex h-11 items-center gap-2 rounded-full pl-1.5 pr-2 text-sm font-semibold transition-colors sm:pr-3 ${
-          open ? "bg-brand-tint text-brand" : "text-ink-soft hover:bg-brand-tint hover:text-brand"
+          open ? "bg-brand-tint text-brand-fg" : "text-ink-soft hover:bg-brand-tint hover:text-brand-fg"
         }`}
         onClick={() => setOpen((value) => !value)}
         ref={triggerRef}

@@ -4,12 +4,16 @@ import Link from "next/link";
 import Breadcrumb from "@/components/breadcrumb";
 import CatalogError from "@/components/catalog-error";
 import FavoriteButton from "@/components/favorite-button";
+import { ArrowRightIcon } from "@/components/icons";
+import ProductCard, { ProductGrid } from "@/components/product-card";
+import RecentlyViewed, { RecordProductView } from "@/components/recently-viewed";
 import { formatPrice, formatWeight } from "@/lib/format";
 import ProductGallery from "./product-gallery";
 import ProductInquiry from "./product-inquiry";
 import ProductShare from "./product-share";
 import { getProduct, getStorefrontCatalog, type StorefrontProduct } from "@/lib/catalog";
 import JsonLd from "@/lib/json-ld";
+import { inStockFirst } from "@/lib/search";
 import { getStoreInfo } from "@/lib/store";
 import {
   absoluteUrl,
@@ -122,6 +126,52 @@ function productJsonLd(product: StorefrontProduct) {
   };
 }
 
+/**
+ * Up to five other products from the same animal category: same brand first,
+ * then whatever is in stock. Falls back to the same brand when the category
+ * has nothing else.
+ */
+function relatedProducts(product: StorefrontProduct, catalog: StorefrontProduct[]) {
+  const others = catalog.filter((item) => item.id !== product.id);
+  const sameCategory = product.category
+    ? others.filter((item) => item.category?.slug === product.category?.slug)
+    : [];
+  const pool = sameCategory.length > 0
+    ? sameCategory
+    : others.filter((item) => product.brand && item.brand?.slug === product.brand.slug);
+  const sameBrand = (item: StorefrontProduct) => Boolean(product.brand && item.brand?.slug === product.brand.slug);
+  const ranked = pool.toSorted((a, b) => Number(sameBrand(b)) - Number(sameBrand(a)));
+  return inStockFirst(ranked).slice(0, 5);
+}
+
+function RelatedProducts({ product, related }: { product: StorefrontProduct; related: StorefrontProduct[] }) {
+  if (related.length === 0) return null;
+  const moreHref = product.category
+    ? `/produk?kategori=${encodeURIComponent(product.category.slug)}`
+    : "/produk";
+  return (
+    <section aria-labelledby="produk-serupa">
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <h2 className="text-2xl font-semibold tracking-tight text-ink" id="produk-serupa">
+          Produk serupa
+        </h2>
+        <Link
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-fg hover:text-brand-fg-strong"
+          href={moreHref}
+        >
+          {product.category ? `Semua produk ${product.category.name.toLowerCase()}` : "Semua produk"}
+          <ArrowRightIcon className="h-4 w-4" />
+        </Link>
+      </div>
+      <ProductGrid>
+        {related.map((item) => (
+          <ProductCard key={item.id} product={item} />
+        ))}
+      </ProductGrid>
+    </section>
+  );
+}
+
 function ProductDetail({ product, whatsapp }: { product: StorefrontProduct; whatsapp: string }) {
   const inStock = product.stockStatus === "tersedia";
 
@@ -168,7 +218,7 @@ function ProductDetail({ product, whatsapp }: { product: StorefrontProduct; what
             <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
               {product.brand && (
                 <Link
-                  className="font-semibold text-sage hover:text-brand"
+                  className="font-semibold text-sage hover:text-brand-fg"
                   href={`/produk?brand=${encodeURIComponent(product.brand.slug)}`}
                 >
                   {product.brand.name}
@@ -184,7 +234,7 @@ function ProductDetail({ product, whatsapp }: { product: StorefrontProduct; what
               <span>{formatWeight(product.weightGram)}</span>
             </p>
 
-            <p className="mt-6 text-3xl font-bold tabular-nums tracking-tight text-brand">
+            <p className="mt-6 text-3xl font-bold tabular-nums tracking-tight text-brand-fg">
               {formatPrice(product.price)}
             </p>
 
@@ -214,7 +264,11 @@ function ProductDetail({ product, whatsapp }: { product: StorefrontProduct; what
 // No <Suspense> above the lookup (see `ensureStatic` above).
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const [{ product, error }, store] = await Promise.all([findProduct(slug), getStoreInfo()]);
+  const [{ product, error }, store, catalog] = await Promise.all([
+    findProduct(slug),
+    getStoreInfo(),
+    getStorefrontCatalog(),
+  ]);
 
   if (error) {
     return (
@@ -235,6 +289,13 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     <>
       <JsonLd data={productJsonLd(product)} />
       <ProductDetail product={product} whatsapp={store.whatsapp} />
+      <RecordProductView productId={product.id} />
+      <div className="bg-canvas px-4 pb-14 sm:px-8 sm:pb-20">
+        <div className="mx-auto max-w-7xl space-y-14 border-t border-line pt-12">
+          <RelatedProducts product={product} related={relatedProducts(product, catalog.products)} />
+          <RecentlyViewed excludeId={product.id} />
+        </div>
+      </div>
     </>
   );
 }
