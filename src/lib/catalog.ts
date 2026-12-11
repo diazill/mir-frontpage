@@ -100,7 +100,8 @@ function slugify(value: string) {
     .replace(/[\s_-]+/g, "-");
 }
 
-function toStorefrontProduct(value: unknown): StorefrontProduct | null {
+/** Exported for tests. */
+export function toStorefrontProduct(value: unknown): StorefrontProduct | null {
   const product = asRecord(value);
   const id = idString(product?.id);
 

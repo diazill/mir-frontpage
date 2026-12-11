@@ -12,6 +12,11 @@ const FOOTER_LINKS = [
   { href: "/kontak", label: "Kontak" },
 ];
 
+const LEGAL_LINKS = [
+  { href: "/kebijakan-privasi", label: "Kebijakan privasi" },
+  { href: "/syarat-ketentuan", label: "Syarat & ketentuan" },
+];
+
 const contactLinkClassName =
   "flex items-start gap-3 rounded-md py-1 transition-colors hover:text-white";
 
@@ -89,9 +94,18 @@ export function SiteFooterView({ store }: { store: StoreInfo }) {
       </div>
 
       <div className="border-t border-white/10 bg-brand-strong dark:bg-canvas">
-        <p className="mx-auto max-w-7xl px-4 py-4 text-xs text-white/75 sm:px-8">
-          © 2026 MIR Pakan Ternak · #MIRsayangternak
-        </p>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 text-xs text-white/75 sm:px-8">
+          <p className="py-2">© 2026 MIR Pakan Ternak · #MIRsayangternak</p>
+          <ul className="flex flex-wrap gap-x-5">
+            {LEGAL_LINKS.map(({ href, label }) => (
+              <li key={href}>
+                <Link className="inline-flex min-h-10 items-center transition-colors hover:text-white" href={href}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );

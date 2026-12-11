@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { toggleFavorite, useIsFavorite } from "@/lib/favorites";
 import { HeartIcon } from "./icons";
 
@@ -16,7 +17,9 @@ export default function FavoriteButton({ productId, title }: { productId: string
           ? "border-accent/40 bg-accent/10 text-accent"
           : "border-line text-ink-soft hover:border-line-strong hover:text-accent"
       }`}
-      onClick={() => toggleFavorite(productId)}
+      onClick={() => {
+        if (toggleFavorite(productId)) track("favorit", { produk: title });
+      }}
       title={saved ? "Tersimpan di favorit" : "Simpan ke favorit"}
       type="button"
     >

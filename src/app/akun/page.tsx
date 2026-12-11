@@ -49,13 +49,44 @@ async function AccountContent({ searchParams }: { searchParams: Promise<{ baru?:
   );
 }
 
+/** Same outline as AccountContent: greeting, then profile/password and addresses. */
+function AccountSkeleton() {
+  const block = "animate-pulse rounded bg-sand";
+  const card = (rows: number) => (
+    <div className="space-y-4 rounded-3xl border border-line bg-surface p-6">
+      <div className={`h-5 w-1/3 ${block}`} />
+      {Array.from({ length: rows }, (_, index) => (
+        <div className={`h-11 w-full rounded-xl ${block}`} key={index} />
+      ))}
+    </div>
+  );
+  return (
+    <div>
+      <p className="sr-only" role="status">
+        Memuat akun…
+      </p>
+      <div aria-hidden="true">
+        <div className={`h-9 w-56 ${block}`} />
+        <div className={`mt-3 h-5 w-72 max-w-full ${block}`} />
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
+          <div className="space-y-6">
+            {card(2)}
+            {card(3)}
+          </div>
+          {card(4)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AccountPage({ searchParams }: PageProps<"/akun">) {
   return (
     <section className="bg-canvas px-4 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-6xl">
         <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: "Akun saya" }]} />
         <div className="mt-4">
-          <Suspense fallback={<p className="text-sm text-muted" role="status">Memuat akun…</p>}>
+          <Suspense fallback={<AccountSkeleton />}>
             <AccountContent searchParams={searchParams as Promise<{ baru?: string }>} />
           </Suspense>
         </div>

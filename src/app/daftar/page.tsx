@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionToken } from "@/lib/customer";
 import { RegisterForm } from "../akun/auth-forms";
-import { AuthCard } from "../akun/form-ui";
+import { AuthCard, FormSkeleton } from "../akun/form-ui";
 
 export const metadata: Metadata = { title: "Daftar", robots: { index: false, follow: false } };
 
@@ -18,7 +18,7 @@ export default function RegisterPage() {
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
-      <Suspense fallback={<p className="text-sm text-muted">Memuat…</p>}>
+      <Suspense fallback={<FormSkeleton fields={4} />}>
         <RegisterForm />
       </Suspense>
     </AuthCard>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 // Type-only import: the server-only catalog module is not bundled here.
 import type { StorefrontProduct } from "@/lib/catalog";
+import { track } from "@/lib/analytics";
 import { addToCart, MAX_QUANTITY, setCartQuantity, useCart } from "@/lib/cart";
 import { formatPrice, formatWeight } from "@/lib/format";
 import { CheckIcon, ImageIcon, MinusIcon, PlusIcon, TrashIcon } from "./icons";
@@ -26,7 +27,10 @@ function CartControl({ product, quantity }: { product: ProductCardData; quantity
       <button
         aria-label={`Tambah ${product.title} ke keranjang`}
         className="relative z-10 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-brand/30 bg-surface text-sm font-semibold text-brand-fg transition-colors hover:border-brand hover:bg-brand hover:text-white active:scale-[0.98]"
-        onClick={() => addToCart(product.id)}
+        onClick={() => {
+          addToCart(product.id);
+          track("tambah-keranjang", { produk: product.title, jumlah: 1, dari: "kartu" });
+        }}
         type="button"
       >
         <PlusIcon className="h-4 w-4" />

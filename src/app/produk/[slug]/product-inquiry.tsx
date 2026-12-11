@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { CartIcon, CheckIcon, MinusIcon, PlusIcon, WhatsAppIcon } from "@/components/icons";
+import { track } from "@/lib/analytics";
 import { addToCart, MAX_QUANTITY, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { whatsappHref } from "@/lib/site";
@@ -142,6 +143,7 @@ export default function ProductInquiry({
           onClick={() => {
             addToCart(productId, quantity);
             setAddedCount(quantity);
+            track("tambah-keranjang", { produk: title, jumlah: quantity, dari: "detail" });
           }}
           type="button"
         >
@@ -158,6 +160,7 @@ export default function ProductInquiry({
         <a
           className={`${actionClassName} border border-brand/40 bg-surface text-brand-fg hover:border-brand hover:bg-brand-tint`}
           href={whatsappHref(whatsapp, message)}
+          onClick={() => track("tanya-whatsapp", { produk: title, stok: inStock ? "ada" : "habis" })}
           rel="noreferrer"
           target="_blank"
         >

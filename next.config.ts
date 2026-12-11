@@ -1,7 +1,20 @@
 import type { NextConfig } from "next";
+import { analyticsConfig } from "./src/lib/analytics-config";
+import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders({
+          isDev: process.env.NODE_ENV === "development",
+          siteUrl: process.env.SITE_URL?.trim() ?? "",
+          analytics: analyticsConfig,
+        }),
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   images: {

@@ -111,3 +111,24 @@ export function AuthCard({ title, intro, children }: { title: string; intro?: Re
     </section>
   );
 }
+
+/** Placeholder with the outline of a form: labelled fields, then the submit button. */
+export function FormSkeleton({ fields = 2 }: { fields?: number }) {
+  const block = "animate-pulse bg-sand";
+  return (
+    <div>
+      <p className="sr-only" role="status">
+        Memuat formulir…
+      </p>
+      <div aria-hidden="true" className="space-y-4">
+        {Array.from({ length: fields }, (_, index) => (
+          <div className="space-y-2" key={index}>
+            <div className={`h-4 w-24 rounded ${block}`} />
+            <div className={`h-12 w-full rounded-xl ${block}`} />
+          </div>
+        ))}
+        <div className={`h-12 w-full rounded-full ${block}`} />
+      </div>
+    </div>
+  );
+}

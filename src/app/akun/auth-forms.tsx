@@ -141,6 +141,17 @@ export function RegisterForm() {
         <p className="text-xs leading-5 text-muted">
           Kami mengirim email verifikasi ke alamatmu. Kamu tetap bisa memakai akun sebelum memverifikasinya.
         </p>
+        <p className="text-xs leading-5 text-muted">
+          Dengan mendaftar, kamu menyetujui{" "}
+          <Link className="font-semibold text-brand-fg underline" href="/syarat-ketentuan">
+            Syarat &amp; Ketentuan
+          </Link>{" "}
+          dan{" "}
+          <Link className="font-semibold text-brand-fg underline" href="/kebijakan-privasi">
+            Kebijakan Privasi
+          </Link>
+          .
+        </p>
       </form>
       <p className="mt-6 text-center text-sm text-body">
         Sudah punya akun?{" "}

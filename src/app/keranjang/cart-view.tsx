@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { CartProduct } from "@/app/api/cart-products/route";
+import { track } from "@/lib/analytics";
 import {
   CartIcon,
   CheckIcon,
@@ -502,7 +503,9 @@ export default function CartView({ whatsapp }: { whatsapp: string }) {
                 event.preventDefault();
                 setShowErrors(true);
                 (errors.name ? nameRef : addressRef).current?.focus();
+                return;
               }
+              track("pesan-whatsapp", { barang: itemCount, subtotal, cara: fulfilment });
             }}
             rel="noreferrer"
             target="_blank"

@@ -80,7 +80,8 @@ function parseStatus(value: unknown): StoreStatus | null {
   };
 }
 
-function toStoreInfo(data: Record<string, unknown>): StoreInfo {
+/** Exported for tests. */
+export function toStoreInfo(data: Record<string, unknown>): StoreInfo {
   const address = asRecord(data.address);
   const name = text(data.name);
   const street = text(address?.street);

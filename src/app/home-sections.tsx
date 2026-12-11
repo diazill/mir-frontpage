@@ -38,7 +38,7 @@ export async function ShopByAnimal() {
               <li key={slug}>
                 <Link
                   className={`group relative flex min-h-28 items-center gap-6 rounded-3xl ${color.card} py-4 pl-4 pr-5 text-white transition-[filter,box-shadow] hover:shadow-hero hover:brightness-110 sm:min-h-32`}
-                  href={`/produk?kategori=${encodeURIComponent(slug)}`}
+                  href={`/kategori/${encodeURIComponent(slug)}`}
                 >
                   {/* The animal is bigger than its disc, so it pops out of
                       both the disc and the top of the card. */}

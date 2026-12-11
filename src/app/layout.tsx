@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { Suspense } from "react";
 import SiteFooter, { SiteFooterFallback } from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
+import { analyticsConfig } from "@/lib/analytics-config";
 import { THEME_SCRIPT } from "@/lib/theme";
 import {
   BASE_OPEN_GRAPH,
@@ -28,6 +30,28 @@ export const metadata: Metadata = {
   openGraph: { ...BASE_OPEN_GRAPH, images: [DEFAULT_OG_IMAGE] },
 };
 
+/**
+ * Umami page views and events (see src/lib/analytics.ts). Query strings are
+ * left out because reset and verification links carry tokens there; searches
+ * are sent as their own event instead. On a real domain, only that domain is
+ * counted, so local runs and previews don't pollute the numbers.
+ */
+function Analytics() {
+  if (!analyticsConfig) return null;
+  const host = getSiteUrl().hostname;
+  const isLocal = host === "localhost" || host === "127.0.0.1";
+  return (
+    <Script
+      data-domains={isLocal ? undefined : host}
+      data-exclude-search="true"
+      data-host-url={analyticsConfig.hostUrl ?? undefined}
+      data-website-id={analyticsConfig.websiteId}
+      src={analyticsConfig.scriptUrl}
+      strategy="afterInteractive"
+    />
+  );
+}
+
 // Header and footer live here so they (and the cart count) persist across
 // navigations instead of being re-created by every page.
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -51,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<SiteFooterFallback />}>
           <SiteFooter />
         </Suspense>
+        <Analytics />
       </body>
     </html>
   );

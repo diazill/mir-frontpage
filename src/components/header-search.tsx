@@ -4,6 +4,7 @@ import { canOptimize } from "@/lib/images";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
+import { track } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { normalizeQuery } from "@/lib/search";
 import { CategoryIcon, SearchIcon } from "./icons";
@@ -128,6 +129,7 @@ export default function HeaderSearch() {
         event.preventDefault();
         close();
         const trimmed = search.trim();
+        if (trimmed) track("cari", { kata: trimmed.slice(0, 50) });
         router.push(trimmed ? `/produk?q=${encodeURIComponent(trimmed)}` : "/produk");
       }}
       role="search"

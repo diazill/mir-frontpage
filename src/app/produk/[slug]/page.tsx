@@ -147,7 +147,7 @@ function relatedProducts(product: StorefrontProduct, catalog: StorefrontProduct[
 function RelatedProducts({ product, related }: { product: StorefrontProduct; related: StorefrontProduct[] }) {
   if (related.length === 0) return null;
   const moreHref = product.category
-    ? `/produk?kategori=${encodeURIComponent(product.category.slug)}`
+    ? `/kategori/${encodeURIComponent(product.category.slug)}`
     : "/produk";
   return (
     <section aria-labelledby="produk-serupa">
@@ -183,7 +183,7 @@ function ProductDetail({ product, whatsapp }: { product: StorefrontProduct; what
             { label: "Beranda", href: "/" },
             { label: "Produk", href: "/produk" },
             ...(product.category
-              ? [{ label: product.category.name, href: `/produk?kategori=${encodeURIComponent(product.category.slug)}` }]
+              ? [{ label: product.category.name, href: `/kategori/${encodeURIComponent(product.category.slug)}` }]
               : []),
             { label: product.title },
           ]}

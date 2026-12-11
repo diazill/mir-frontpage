@@ -137,7 +137,7 @@ export default async function AboutPage() {
               <li key={animal.slug}>
                 <Link
                   className="flex flex-col items-center gap-3 rounded-3xl border border-line bg-surface px-3 py-6 text-center transition-colors hover:border-line-strong hover:bg-brand-tint sm:py-8"
-                  href={`/produk?kategori=${encodeURIComponent(animal.slug)}`}
+                  href={`/kategori/${encodeURIComponent(animal.slug)}`}
                 >
                   <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-soft text-brand-fg">
                     <CategoryIcon category={animal.name} className="h-7 w-7" />

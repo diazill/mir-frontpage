@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CategoryIcon, ChevronDownIcon, CloseIcon, FilterIcon, SearchIcon } from "@/components/icons";
 import ProductCard, { ProductGrid, type ProductCardData } from "@/components/product-card";
+import type { FacetOption } from "@/lib/catalog-view";
 import { formatPrice } from "@/lib/format";
 import { inStockFirst, matchesQuery, normalizeQuery } from "@/lib/search";
 
@@ -39,8 +41,7 @@ function readSort(value: string | null): SortOrder {
 }
 
 
-/** `value` is the slug used in the URL; `label` is what shoppers read. */
-export type FacetOption = { value: string; label: string; count: number };
+export type { FacetOption };
 
 type FilterPanelProps = {
   idPrefix: string;
@@ -57,6 +58,8 @@ type FilterPanelProps = {
   onCategory: (value: string) => void;
   onBrand: (value: string) => void;
   onPrice: (min: number | null, max: number | null) => void;
+  /** On /kategori/[slug]: categories are links to their own pages, not filters. */
+  linkCategories: boolean;
 };
 
 const optionClassName = (active: boolean) =>
@@ -268,6 +271,7 @@ function FilterPanel({
   onCategory,
   onBrand,
   onPrice,
+  linkCategories,
 }: FilterPanelProps) {
   return (
     // Sections are grouped by space, not divider lines.
@@ -296,25 +300,50 @@ function FilterPanel({
         <h3 className="text-base font-bold text-ink" id={`${idPrefix}-category`}>
           Jenis hewan
         </h3>
-        <ul className="mt-2 space-y-0.5">
-          <li>
-            <button aria-pressed={category === ""} className={optionClassName(category === "")} onClick={() => onCategory("")} type="button">
-              Semua produk
-              <span className="text-xs tabular-nums text-muted">{totalCount}</span>
-            </button>
-          </li>
-          {categories.map(({ value, label, count }) => (
-            <li key={value}>
-              <button aria-pressed={category === value} className={optionClassName(category === value)} onClick={() => onCategory(value)} type="button">
-                <span className="flex items-center gap-2">
-                  <CategoryIcon category={label} />
-                  {label}
-                </span>
-                <span className="text-xs tabular-nums text-muted">{count}</span>
+        {linkCategories ? (
+          <ul className="mt-2 space-y-0.5">
+            <li>
+              <Link className={optionClassName(false)} href="/produk">
+                Semua produk
+              </Link>
+            </li>
+            {categories.map(({ value, label, count }) => (
+              <li key={value}>
+                <Link
+                  aria-current={category === value ? "page" : undefined}
+                  className={optionClassName(category === value)}
+                  href={`/kategori/${encodeURIComponent(value)}`}
+                >
+                  <span className="flex items-center gap-2">
+                    <CategoryIcon category={label} />
+                    {label}
+                  </span>
+                  <span className="text-xs tabular-nums text-muted">{count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="mt-2 space-y-0.5">
+            <li>
+              <button aria-pressed={category === ""} className={optionClassName(category === "")} onClick={() => onCategory("")} type="button">
+                Semua produk
+                <span className="text-xs tabular-nums text-muted">{totalCount}</span>
               </button>
             </li>
-          ))}
-        </ul>
+            {categories.map(({ value, label, count }) => (
+              <li key={value}>
+                <button aria-pressed={category === value} className={optionClassName(category === value)} onClick={() => onCategory(value)} type="button">
+                  <span className="flex items-center gap-2">
+                    <CategoryIcon category={label} />
+                    {label}
+                  </span>
+                  <span className="text-xs tabular-nums text-muted">{count}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {priceRange.max > priceRange.min && (
@@ -338,16 +367,21 @@ export default function ProductCatalog({
   products,
   categories,
   brands,
+  lockedCategory,
 }: {
+  /** On a category page, only that category's products. */
   products: ProductCardData[];
   /** Categories with products, in the dashboard's order (`getShopCategories`). */
   categories: FacetOption[];
   /** Brands with products, sorted by name (`getBrands`). */
   brands: FacetOption[];
+  /** Slug of the category page this catalog sits on (/kategori/[slug]). */
+  lockedCategory?: string;
 }) {
   const searchParams = useSearchParams();
   const query = searchParams.get("q") ?? "";
-  const category = resolveFacet(searchParams.get("kategori") ?? searchParams.get("category"), categories);
+  const category =
+    lockedCategory ?? resolveFacet(searchParams.get("kategori") ?? searchParams.get("category"), categories);
   const brand = resolveFacet(searchParams.get("brand"), brands);
   const sortOrder = readSort(searchParams.get("sort"));
   const minPrice = readPrice(searchParams.get("min"));
@@ -415,7 +449,8 @@ export default function ProductCatalog({
 
   const activeFilters = [
     query && { key: "q", label: `Pencarian: ${query}` },
-    category && {
+    // A category page's own category is not a removable filter.
+    category && !lockedCategory && {
       key: "kategori",
       label: categories.find((option) => option.value === category)?.label ?? category,
     },
@@ -452,6 +487,7 @@ export default function ProductCatalog({
     onBrand: (value: string) => updateParams({ brand: value || null }),
     onPrice: (min: number | null, max: number | null) =>
       updateParams({ min: min === null ? null : String(min), max: max === null ? null : String(max) }),
+    linkCategories: lockedCategory !== undefined,
   };
 
   const filterCount = activeFilters.filter(({ key }) => key !== "q").length;

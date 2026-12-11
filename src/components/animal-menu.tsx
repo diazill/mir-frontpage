@@ -86,7 +86,7 @@ export default function AnimalMenu({
             <li key={category.slug}>
               <Link
                 className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-sand hover:text-brand-fg"
-                href={`/produk?kategori=${encodeURIComponent(category.slug)}`}
+                href={`/kategori/${encodeURIComponent(category.slug)}`}
                 onClick={() => setIsOpen(false)}
               >
                 <CategoryIcon category={category.name} />

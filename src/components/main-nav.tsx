@@ -52,7 +52,11 @@ export function MainNavLinks({
         {renderLink(productLink)}
         <AnimalMenu
           categories={categories}
-          className={`${linkClassName} ${idleClassName} aria-expanded:bg-brand-tint aria-expanded:text-brand-fg`}
+          className={`${linkClassName} ${
+            isActive(pathname, "/kategori")
+              ? activeClassName
+              : `${idleClassName} aria-expanded:bg-brand-tint aria-expanded:text-brand-fg`
+          }`}
         />
         {otherLinks.map(renderLink)}
       </div>
